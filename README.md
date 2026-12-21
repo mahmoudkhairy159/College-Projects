@@ -48,7 +48,7 @@ Drivers can offer rides and passengers can request them. The app includes profil
 
 **Structure** — Start at `lib/main.dart`. Screens, data models and HTTP calls live in `lib/screens/`, `lib/models/` and `lib/api_callers/`. The [screenshot gallery](./fesektak-carpool-mobile/blob/) shows the original flows.
 
-**Run** — Start the [API](#fe-sektak-carpool-api) on the same network as the device. Use a legacy Flutter SDK with Dart >=2.6 and <3.0. Set the API host in `lib/api_callers/api_caller.dart` and keep the `/api/` suffix. Replace `YOUR_GOOGLE_MAPS_API_KEY` in the Android manifest and iOS AppDelegate files with your platform keys. Set `YOUR_PUSHER_APP_KEY` in `lib/screens/MeetingScreens/meetTime_screen.dart` to match the backend. Run `flutter pub get` and `flutter run` with a device connected. Keep local credentials out of commits.
+**Run** — Use Flutter 1.22.6 and the [local API](#fe-sektak-carpool-api). Run `flutter pub get`, then `flutter run` on an Android emulator. See the [mobile setup and tests](./fesektak-carpool-mobile/README.md) for Maps, Pusher, device configuration and the integration test.
 
 ## Fe Sektak carpool API
 
@@ -58,7 +58,7 @@ The mobile app uses this service to manage accounts, cars and rides. Drivers can
 
 **Structure** — Follow endpoints from `routes/api.php` to `app/Http/Controllers/api/`. Database migrations are under `database/migrations/`.
 
-**Run** — Use PHP 7.2.5 or later in the 7.x series and Composer. Run `composer install`, copy `.env.example` to `.env`, then configure an empty MySQL database, mail and Pusher. Run `php artisan key:generate`, `php artisan migrate` and `php artisan serve`. For a physical phone on a trusted network, add `--host=<LAN-IP>` using the computer’s LAN address.
+**Run** — Use PHP 7.4 and Composer. Run `composer install`, copy `.env.example` to `.env`, then configure an empty MySQL database, mail and Pusher. Run `php artisan key:generate`, `php artisan migrate` and `php artisan serve`. See the [API test instructions](./fesektak-carpool-api/README.md) before using this legacy application. Keep it isolated from public networks.
 
 ## Bank account manager
 
