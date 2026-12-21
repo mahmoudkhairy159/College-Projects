@@ -18,8 +18,8 @@ Y = df1["y_train"]
 
 def euclidean_distance(r1, r2):
     distance = 0.0
-    for i in range(0, len(r1)):
-        distance += (r1[i] - r2[i]) ** 2
+    for a, b in zip(r1, r2):
+        distance += (a - b) ** 2
     return math.sqrt(distance)
 
 
@@ -28,9 +28,9 @@ def calc_neighbors(k, row0):
     neighbors = []
     original_dis_list = []
     sorted_list = []  # sorted list
-    for i in range(0, len(X)):
-        row = X.iloc[i]
-        dis = euclidean_distance(row0, row)
+    query = numpy.asarray(row0)
+    for row in X.to_numpy():
+        dis = euclidean_distance(query, row)
         original_dis_list.append(dis)
         sorted_list.append(dis)
     # print(dis)
