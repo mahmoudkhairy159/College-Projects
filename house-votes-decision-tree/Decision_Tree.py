@@ -82,7 +82,7 @@ def main():
         mean_acc[counter]=sum(acc)/len(acc)
         mean_treeSize[counter] =sum(treeSize) / len(treeSize)
         print("Max Accuracy is", max(acc), "\tmin accuracy is ",min(acc), "\tMean accuracy is",mean_acc[counter] , "\n")
-        print("Max treeSize is", max(treeSize), "\tmin treeSize is ", min(acc), "\tMean treeSize is",mean_treeSize[counter], "\n")
+        print("Max treeSize is", max(treeSize), "\tmin treeSize is ", min(treeSize), "\tMean treeSize is",mean_treeSize[counter], "\n")
         print("----------------------------------------------------------------------------------------------")
         counter += 1
         testSize += .1
