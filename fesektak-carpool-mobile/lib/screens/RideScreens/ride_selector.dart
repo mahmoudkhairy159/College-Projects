@@ -46,7 +46,7 @@ class _RideSelectionScreen extends State<RideSelectionScreen> {
             snapshot.data != null) {
           rides = snapshot.data[0];
           cost = double.parse(snapshot.data[1]);
-          return showBody();
+          return showBody(context);
         } else if (snapshot.error != null) {
           return Container(
             alignment: Alignment.center,
@@ -65,7 +65,7 @@ class _RideSelectionScreen extends State<RideSelectionScreen> {
     );
   }
 
-  Widget showBody() {
+  Widget showBody(BuildContext context) {
     return Container(
       height: double.infinity,
       child: ListView(
@@ -148,12 +148,16 @@ class _RideSelectionScreen extends State<RideSelectionScreen> {
                         ),
                         onPressed: () async {
                           RequestApi apiRequestCaller = new RequestApi();
-                          request.rideId = ride.rideId;
                           String status = await apiRequestCaller.sendRequest(
                               requestData: {'requestId': request.requestId},
                               rideData: {'rideId': ride.rideId});
+                          if (!mounted) return;
                           if (status == 'done') {
+                            request.rideId = ride.rideId;
                             Navigator.popAndPushNamed(context, MainPage.id);
+                          } else {
+                            Scaffold.of(context).showSnackBar(SnackBar(
+                                content: Text('Could not send the request. Please refresh the rides.')));
                           }
                         },
                       )

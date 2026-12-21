@@ -7,6 +7,8 @@ import 'package:fe_sektak/models/user.dart';
 import 'package:flutter/material.dart';
 
 class ModelCreator {
+  bool _flag(dynamic value) => value == true || value == 1 || value == '1';
+
   User getUserFromJson(json) {
     return new User(
       id: json['id'].toString(),
@@ -57,14 +59,14 @@ class ModelCreator {
     List<Ride> rides = new List<Ride>();
     json.forEach((ride) {
       rides.add(new Ride(
-          startPointLatitude: ride['startPointLatitude'],
-          startPointLongitude: ride['startPointLongitude'],
-          endPointLatitude: ride['destinationLatitude'],
-          endPointLongitude: ride['destinationLongitude'],
-          availableSeats: ride['availableSeats'],
+          startPointLatitude: double.parse(ride['startPointLatitude'].toString()),
+          startPointLongitude: double.parse(ride['startPointLongitude'].toString()),
+          endPointLatitude: double.parse(ride['destinationLatitude'].toString()),
+          endPointLongitude: double.parse(ride['destinationLongitude'].toString()),
+          availableSeats: int.parse(ride['availableSeats'].toString()),
           rideTime: getTime(ride['time']),
           rideId: ride['id'].toString(),
-          available: ride['available'] == 1 ? true : false,
+          available: _flag(ride['available']),
           driver: User(id: ride['user_id'].toString())));
     });
     return rides;
@@ -77,11 +79,11 @@ class ModelCreator {
         requestId: request['id'].toString(),
         rideId: request['ride_id'].toString(),
         passenger: User(id: request['user_id'].toString()),
-        response: request['response'] == 0 ? false : true,
+        response: _flag(request['response']),
         meetPoint: getMeetPointFromJson(request),
-        endPointLatitude: request['destinationLatitude'],
-        endPointLongitude: request['destinationLongitude'],
-        numberOfNeededSeats: request['neededSeats'],
+        endPointLatitude: double.parse(request['destinationLatitude'].toString()),
+        endPointLongitude: double.parse(request['destinationLongitude'].toString()),
+        numberOfNeededSeats: int.parse(request['neededSeats'].toString()),
       ));
     });
     return returnedRequests;
@@ -89,8 +91,8 @@ class ModelCreator {
 
   MeetPoint getMeetPointFromJson(json) {
     return new MeetPoint(
-      latitude: json['meetPointLatitude'],
-      longitude: json['meetPointLongitude'],
+      latitude: double.parse(json['meetPointLatitude'].toString()),
+      longitude: double.parse(json['meetPointLongitude'].toString()),
       meetingTime: getTime(json['time']),
     );
   }

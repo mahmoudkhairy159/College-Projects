@@ -16,12 +16,10 @@ class RideApi {
       'endPointLatitude': rideData['endPointLatitude'].toString(),
       'endPointLongitude': rideData['endPointLongitude'].toString(),
       'availableSeats': rideData['availableSeats'].toString(),
-      'time': rideData['time'].hour.toString() +
-          ':' +
-          rideData['time'].minute.toString(),
+      'time': apiTime(rideData['time']),
     };
     var response = await http.post(Uri.encodeFull(URL + 'ride'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -33,7 +31,7 @@ class RideApi {
   delete({rideData}) async {
     var response = await http.delete(
         Uri.encodeFull(URL + 'ride?rideId=${rideData['rideId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -50,7 +48,7 @@ class RideApi {
   getAvailableRides({userData, requestData}) async {
     var response = await http.get(
         Uri.encodeFull(URL + 'availableRides?requestId=${requestData['requestId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -69,7 +67,7 @@ class RideApi {
   getAll({userData, requestData}) async {
     var response = await http.get(
         Uri.encodeFull(URL + 'allRides?userId=${userData['userId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     }
@@ -102,13 +100,11 @@ class RideApi {
       'endPointLatitude': rideData['endPointLatitude'].toString(),
       'endPointLongitude': rideData['endPointLongitude'].toString(),
       'availableSeats': rideData['availableSeats'].toString(),
-      'time': rideData['time'].hour.toString() +
-          ':' +
-          rideData['time'].minute.toString(),
+      'time': apiTime(rideData['time']),
       'available': rideData['available'] ? 1.toString() : 0.toString(),
     };
     var response = await http.put(Uri.encodeFull(URL + 'ride'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -121,7 +117,7 @@ class RideApi {
       'rideId': rideData['rideId'],
     };
     var response = await http.put(Uri.encodeFull(URL + 'cancelRide'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {

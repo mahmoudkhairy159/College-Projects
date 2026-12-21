@@ -9,7 +9,7 @@ class ReviewApi {
       'rate': userData['rate'].toString(),
     };
     var response = await http.post(Uri.encodeFull(URL + 'review'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     var convertDataToJson = jsonDecode(response.body);
     return convertDataToJson['status'];
   }

@@ -5,9 +5,6 @@ import 'dart:ui' as ui;
 
 class MarkerIcon {
   BitmapDescriptor markerIcon;
-  MarkerIcon() {
-    createMarkerImageFromAsset();
-  }
   BitmapDescriptor getIcon() {
     return markerIcon;
   }

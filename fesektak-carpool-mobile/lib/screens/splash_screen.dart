@@ -16,73 +16,36 @@ class _SplashScreen extends State<SplashScreen>
   SessionManager sessionManager;
   AnimationController _animationController;
   Animation<Color> _colorAnimation;
-  double value = 0.0;
-  double opacity = 0;
   @override
   void initState() {
     super.initState();
     _animationController =
         AnimationController(vsync: this, duration: Duration(seconds: 3));
-    _colorAnimation = Tween<Color>(begin: Colors.green, end: Colors.blue)
+    _colorAnimation = ColorTween(begin: Colors.green, end: Colors.blue)
         .animate(_animationController);
-    sessionManager = new SessionManager();
-    getSession();
-    changeOpacity();
+    sessionManager = SessionManager();
+    start();
   }
 
-  getSession() async {
-    await sessionManager.getSessionManager();
-    setState(() {});
-  }
-
-  getHomePage() {
-    if (sessionManager.isLoggin()) {
-      sessionManager.loadSession();
-      return MainPage.id;
-    } else
-      return LoginScreen.id;
+  Future<void> start() async {
+    try {
+      await Future.wait([
+        sessionManager.getSessionManager(),
+        _animationController.forward().orCancel,
+      ]);
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted) return;
+    if (sessionManager.isLoggin()) sessionManager.loadSession();
+    Navigator.pushReplacementNamed(
+        context, sessionManager.isLoggin() ? MainPage.id : LoginScreen.id);
   }
 
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
-  }
-
-  changeOpacity() {
-    if (value < 1.0) {
-      Timer.periodic(
-          Duration(seconds: 1),
-          (timer) => {
-                if (mounted)
-                  {
-                    setState(() {
-//            value += 0.02;
-                      value += 1.0;
-                    })
-                  }
-              });
-      Timer.periodic(
-          Duration(seconds: 3),
-          (timer) => {
-                if (mounted)
-                  {
-                    setState(() {
-                      opacity = 1 - opacity;
-                      changeOpacity();
-                    })
-                  }
-              });
-    } else {
-      opacity = 1.0;
-      navigate();
-    }
-  }
-
-  navigate() {
-    sessionManager.sharedPreferences == null
-        ? navigate()
-        : Navigator.popAndPushNamed(context, getHomePage());
   }
 
   @override
@@ -99,9 +62,8 @@ class _SplashScreen extends State<SplashScreen>
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  AnimatedOpacity(
-                    opacity: opacity,
-                    duration: Duration(seconds: 2),
+                  FadeTransition(
+                    opacity: _animationController,
                     child: SizedBox(
                       width: MediaQuery.of(context).size.width / 3,
                       height: MediaQuery.of(context).size.height / 3,
@@ -125,18 +87,21 @@ class _SplashScreen extends State<SplashScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
-                      Text(
-                        value < 1.0
-                            ? '${(value * 100).toStringAsPrecision(3)}%'
-                            : 'Welcome',
-                        style: TextStyle(
-                          color: Colors.white,
-                        ),
-                      ),
-                      LinearProgressIndicator(
-                        value: value,
-                        valueColor: _colorAnimation,
-                        backgroundColor: Colors.white,
+                      AnimatedBuilder(
+                        animation: _animationController,
+                        builder: (context, _) => Column(children: [
+                          Text(
+                            _animationController.isCompleted
+                                ? 'Welcome'
+                                : '${(_animationController.value * 100).round()}%',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          LinearProgressIndicator(
+                            value: _animationController.value,
+                            valueColor: _colorAnimation,
+                            backgroundColor: Colors.white,
+                          ),
+                        ]),
                       ),
                     ],
                   ),

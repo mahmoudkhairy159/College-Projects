@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:fe_sektak/models/car.dart';
 import 'package:fe_sektak/models/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,16 +13,38 @@ class SessionManager {
   factory SessionManager() {
     return _instance;
   }
-  getSessionManager() async {
+  Future<void> getSessionManager() async {
     sharedPreferences = await SharedPreferences.getInstance();
   }
 
   loadSession() {
     List<String> userData = sharedPreferences.getStringList('user');
-    List<String> list = userData[8].split(',');
-    list[0] = list[0].substring(1);
-    list[list.length - 1] =
-        list[list.length - 1].substring(0, list[list.length - 1].length - 1);
+    if (userData == null || userData.length != 10) {
+      logout();
+      return;
+    }
+    final rate = double.tryParse(userData[5]);
+    final services = int.tryParse(userData[6]);
+    final review = double.tryParse(userData[7]);
+    if (rate == null || services == null || review == null) {
+      logout();
+      return;
+    }
+    List fields;
+    try {
+      final saved = jsonDecode(userData[8]);
+      if (saved is List) fields = saved;
+    } on FormatException {
+      // Previous versions stored the display representation of a Dart list.
+      final value = userData[8];
+      if (value.startsWith('[') && value.endsWith(']')) {
+        fields = value.substring(1, value.length - 1).split(', ');
+      }
+    }
+    final hasCar = fields != null &&
+        fields.length == 4 &&
+        fields.every((value) => value is String) &&
+        fields.first != 'null';
 
     user = new User(
         id: userData[0],
@@ -29,10 +52,10 @@ class SessionManager {
         name: userData[2],
         email: userData[3],
         phoneNumber: userData[4],
-        rate: double.parse(userData[5]),
-        numberOfServices: int.parse(userData[6]),
-        totalReview: double.parse(userData[7]),
-        car: list[0]==null || list[0]=='null' ? null: Car(list[0], list[1], list[2], list[3]),
+        rate: rate,
+        numberOfServices: services,
+        totalReview: review,
+        car: hasCar ? Car(fields[0], fields[1], fields[2], fields[3]) : null,
         uPhoto: userData[9]);
   }
 
@@ -50,6 +73,7 @@ class SessionManager {
   }
 
   logout() {
-    sharedPreferences.clear();
+    user = null;
+    sharedPreferences.remove('user');
   }
 }

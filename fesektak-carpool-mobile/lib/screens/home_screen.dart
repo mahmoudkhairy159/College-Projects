@@ -25,10 +25,18 @@ class _HomeScreenState extends State<HomeScreen>
   Animation<Offset> _slideAnimation;
   SessionManager sessionManager = new SessionManager();
   int notificationCount = 0;
+  Stream<int> notifications;
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    notifications = refresher(Duration(seconds: 2));
     _animationController = AnimationController(vsync: this, duration: duration);
     _scaleAnimation =
         Tween<double>(begin: 1, end: 0.6).animate(_animationController);
@@ -40,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (sessionManager.getUser() == null) return SizedBox();
     return Scaffold(
       body: Stack(
         children: <Widget>[menu(context), home(context)],
@@ -47,8 +56,9 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
   Stream<int> refresher(Duration interval) async* {
-    while (true) {
+    while (mounted) {
       await Future.delayed(interval);
+      if (!mounted || sessionManager.getUser() == null) return;
       NotificationApi apiCaller = new NotificationApi();
       notificationCount =
       await apiCaller.getUnReadNotificationsCount(userData: {'userId' : sessionManager.getUser().id});
@@ -134,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   actions: <Widget>[
                     StreamBuilder(
-                      stream: refresher(Duration(seconds: 2)),
+                      stream: notifications,
                       initialData: notificationCount,
                       builder: (BuildContext context, snapshot) {
                         return showBody();
@@ -313,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 BorderRadius.all(Radius.circular(30))),
                         onPressed: () {
                           sessionManager.logout();
-                          Navigator.popAndPushNamed(context, LoginScreen.id);
+                          Navigator.pushNamedAndRemoveUntil(context, LoginScreen.id, (_) => false);
                         },
                         icon: Icon(
                           Icons.exit_to_app,

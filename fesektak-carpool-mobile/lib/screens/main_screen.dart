@@ -10,47 +10,62 @@ class MainPage extends StatefulWidget {
   _MainPageState createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
-  List<Widget> screens = [RideScreen(),HomeScreen(), RequestScreen()];
-  TabController controller = new TabController(length: 3, vsync: DrawerControllerState(),initialIndex: 1);
+class _MainPageState extends State<MainPage>
+    with SingleTickerProviderStateMixin {
+  List<Widget> screens = [RideScreen(), HomeScreen(), RequestScreen()];
+  TabController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller =
+        TabController(length: screens.length, vsync: this, initialIndex: index);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   int index = 1;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: screens[index],
       bottomNavigationBar: TabBar(
-          labelColor: Colors.amber,
-          unselectedLabelColor: Colors.black.withOpacity(0.4),
-          tabs: [
-            Tab(
-              icon: Icon(
-                Icons.directions_car,
-                color: index==0? Colors.amber: Colors.black,
-              ),
-              text: 'Rides',
+        labelColor: Colors.amber,
+        unselectedLabelColor: Colors.black.withOpacity(0.4),
+        tabs: [
+          Tab(
+            icon: Icon(
+              Icons.directions_car,
+              color: index == 0 ? Colors.amber : Colors.black,
             ),
-            Tab(
-              icon: Icon(
-                Icons.home,
-                color: index==1? Colors.amber: Colors.black,
-              ),
-              text: 'Home',
+            text: 'Rides',
+          ),
+          Tab(
+            icon: Icon(
+              Icons.home,
+              color: index == 1 ? Colors.amber : Colors.black,
             ),
-            Tab(
-                icon: Icon(
+            text: 'Home',
+          ),
+          Tab(
+            icon: Icon(
               Icons.label,
-              color: index==2? Colors.amber: Colors.black,
+              color: index == 2 ? Colors.amber : Colors.black,
             ),
             text: 'Requests',
-            ),
-          ],
-          onTap: (value) {
-            setState(() {
-              index = value;
-            });
-          },
-          controller: controller,
-        ),
+          ),
+        ],
+        onTap: (value) {
+          setState(() {
+            index = value;
+          });
+        },
+        controller: controller,
+      ),
     );
   }
 }

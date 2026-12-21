@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 
@@ -22,7 +24,7 @@ class UserApi {
       });
     }
     var response = await http.post(Uri.encodeFull(URL + 'register'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     var convertDataToJson = jsonDecode(response.body);
     if('done' == convertDataToJson['status']){
       return convertDataToJson['status'];
@@ -35,7 +37,7 @@ class UserApi {
   delete({userData}) async {
     var response = await http.delete(
         Uri.encodeFull(URL + 'user?userId=${userData['userId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -45,19 +47,27 @@ class UserApi {
   }
 
   login({userData}) async {
-    var response = await http.get(
-        Uri.encodeFull(URL +
-            'login?email=${userData['email']}&password=${userData['password']}'),
-        headers: {"Accpet": "application/json"});
-    var convertDataToJson = jsonDecode(response.body);
-    if (response.statusCode != 200) {
-      return null;
-    } else {
-      if(convertDataToJson['error']==null){
-        return {'type' : 'User' , 'data' : modelCreator.getUserFromJson(convertDataToJson['user'])};
-      }else{
-        return {'type': 'Error', 'data' :  convertDataToJson['error']};
+    const failure = {'type': 'Error', 'data': 'Could not sign in. Please try again.'};
+    try {
+      final response = await http.post(Uri.parse(URL + 'login'),
+          headers: {'Accept': 'application/json'},
+          body: {'email': userData['email'], 'password': userData['password']})
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return failure;
+      final result = jsonDecode(utf8.decode(response.bodyBytes));
+      if (result['error'] != null) {
+        return {'type': 'Error', 'data': result['error']};
       }
+      if (result['user'] == null) return failure;
+      return {'type': 'User', 'data': modelCreator.getUserFromJson(result['user'])};
+    } on TimeoutException {
+      return failure;
+    } on SocketException {
+      return failure;
+    } on http.ClientException {
+      return failure;
+    } on FormatException {
+      return failure;
     }
   }
 
@@ -77,7 +87,7 @@ class UserApi {
       });
     }
     var response = await http.put(Uri.encodeFull(URL + 'user'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     var convertDataToJson = jsonDecode(response.body);
     if('done' == convertDataToJson['status']){
       return convertDataToJson['status'];
@@ -90,7 +100,7 @@ class UserApi {
   getById({userData}) async {
     var response = await http.get(
         Uri.encodeFull(URL + 'user?userId=${userData['userId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     var convertDataToJson = jsonDecode(response.body);
     if (response.statusCode != 200) {
       return null;
@@ -107,7 +117,7 @@ class UserApi {
       'locationLongitude': userData['locationLongitude'].toString(),
     };
     await http.post(Uri.encodeFull(URL + 'userLocation'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
   }
 
   updateProfilePicture({userData}) async {

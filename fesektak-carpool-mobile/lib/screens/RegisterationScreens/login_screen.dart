@@ -1,5 +1,4 @@
 import 'package:fe_sektak/api_callers/user_api.dart';
-import 'package:fe_sektak/models/user.dart';
 import 'package:fe_sektak/screens/RegisterationScreens/signup_screen.dart';
 import 'package:fe_sektak/session/session_manager.dart';
 import 'package:fe_sektak/widgets/text_field.dart';
@@ -18,6 +17,14 @@ class _LoginScreenState extends State<LoginScreen> {
   UserApi apiCaller = new UserApi();
   SessionManager sessionManager = new SessionManager();
   String error='';
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -88,6 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     'email': email.text,
                                     'password': password.text
                                   });
+                                  if (!mounted) return;
                                   if (user['type'] == 'User') {
                                     sessionManager.createSession(user['data']);
                                     Navigator.popAndPushNamed(

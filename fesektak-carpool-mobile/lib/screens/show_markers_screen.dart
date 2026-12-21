@@ -3,10 +3,8 @@ import 'package:fe_sektak/models/user_location.dart';
 import 'package:fe_sektak/session/session_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:numberpicker/numberpicker.dart';
 import 'package:flutter/cupertino.dart';
 
-import 'main_screen.dart';
 
 class ShowMarkersScreen extends StatefulWidget {
   static const String id = 'ShowMarkers_Screen';

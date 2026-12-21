@@ -8,17 +8,14 @@ import 'package:fe_sektak/screens/home_screen.dart';
 import 'package:fe_sektak/screens/RideScreens/rideCreation_screen.dart';
 import 'package:fe_sektak/screens/splash_screen.dart';
 import 'package:fe_sektak/screens/RequestScreens/requestCreation_screen.dart';
-import 'package:fe_sektak/session/session_manager.dart';
 import 'package:fe_sektak/screens/main_screen.dart';
 import 'package:fe_sektak/screens/RequestScreens/requests_screen.dart';
-import 'package:fe_sektak/screens/MeetingScreens/rideTime_screen.dart';
 import 'package:fe_sektak/screens/RideScreens/rides_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() => runApp(new FeSektak());
 
 class FeSektak extends StatelessWidget {
-  SessionManager sessionManager = new SessionManager();
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -37,7 +34,6 @@ class FeSektak extends StatelessWidget {
         EditProfileScreen.id: (context) => EditProfileScreen(),
         RideCreation.id: (context) => RideCreation(),
         RideScreen.id: (context) => RideScreen(),
-        RideTimeScreen.id: (context) => RideTimeScreen(),
         RequestScreen.id: (context) => RequestScreen(),
         RequestCreation.id: (context) => RequestCreation(),
         NotificationScreen.id: (context) => NotificationScreen(),

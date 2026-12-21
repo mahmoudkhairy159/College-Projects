@@ -10,13 +10,11 @@ class RequestApi {
       'endPointLatitude': requestData['endPointLatitude'].toString(),
       'endPointLongitude': requestData['endPointLongitude'].toString(),
       'numberOfNeededSeats': requestData['numberOfNeededSeats'].toString(),
-      'time': requestData['time'].hour.toString() +
-          ':' +
-          requestData['time'].minute.toString(),
+      'time': apiTime(requestData['time']),
       'userId': userData['userId']
     };
     var response = await http.post(Uri.encodeFull(URL + 'request'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -30,7 +28,7 @@ class RequestApi {
       'requestId': requestData['requestId'].toString(),
     };
     var response = await http.put(Uri.encodeFull(URL + 'rejectRequest'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -42,7 +40,7 @@ class RequestApi {
   delete({requestData}) async {
     var response = await http.delete(
         Uri.encodeFull(URL + 'request?requestId=${requestData['requestId']}'),
-        headers: {"Accpet": "application/json"});
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -54,12 +52,11 @@ class RequestApi {
   getAll({userData, requestData}) async {
     var response = await http.get(
         Uri.encodeFull(URL + 'allRequests?userId=${userData['userId']}'),
-        headers: {"Accpet": "application/json"});
-    var convertDataToJson = jsonDecode(response.body);
+        headers: {"Accept": "application/json"});
     if (response.statusCode != 200) {
       return null;
     } else {
-      return modelCreator.getRequestsFromJson(convertDataToJson['requests']);
+      return modelCreator.getRequestsFromJson(jsonDecode(response.body)['requests']);
     }
   }
 
@@ -69,11 +66,11 @@ class RequestApi {
       'rideId': rideData['rideId'],
     };
     var response = await http.put(Uri.encodeFull(URL + 'acceptRequest'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
-      return 'done';
+      return jsonDecode(response.body)['status'];
     }
   }
 
@@ -83,11 +80,11 @@ class RequestApi {
       'rideId': rideData['rideId'],
     };
     var response = await http.put(Uri.encodeFull(URL + 'sendRequest'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
-      return 'done';
+      return jsonDecode(response.body)['status'];
     }
   }
 
@@ -99,12 +96,10 @@ class RequestApi {
       'endPointLatitude': requestData['endPointLatitude'].toString(),
       'endPointLongitude': requestData['endPointLongitude'].toString(),
       'numberOfNeededSeats': requestData['numberOfNeededSeats'].toString(),
-      'time': requestData['time'].hour.toString() +
-          ':' +
-          requestData['time'].minute.toString(),
+      'time': apiTime(requestData['time']),
     };
     var response = await http.put(Uri.encodeFull(URL + 'request'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -118,7 +113,7 @@ class RequestApi {
       'requestId': requestData['requestId'].toString(),
     };
     var response = await http.put(Uri.encodeFull(URL + 'cancelRequest'),
-        headers: {"Accpet": "application/json"}, body: body);
+        headers: {"Accept": "application/json"}, body: body);
     if (response.statusCode != 200) {
       return null;
     } else {

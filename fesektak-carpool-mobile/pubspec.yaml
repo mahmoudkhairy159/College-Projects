@@ -29,6 +29,8 @@ dependencies:
   image_picker: ^0.6.5
   flutter_mobile_vision: ^0.1.4+1
   dio: ^3.0.9
+  http: ^0.12.2
+  vector_math: ^2.1.0-nullsafety.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

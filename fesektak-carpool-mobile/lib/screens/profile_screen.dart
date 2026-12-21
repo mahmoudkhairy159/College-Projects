@@ -19,19 +19,21 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   SessionManager sessionManager = new SessionManager();
   File image;
-  Future<File> pickImageFromGallery(ImageSource source) {
-    return ImagePicker.pickImage(source: source);
+  Future<File> pickImageFromGallery(ImageSource source) async {
+    final picked = await ImagePicker().getImage(source: source);
+    return picked == null ? null : File(picked.path);
   }
 
   uploadImage(ImageSource source) async {
     image = await pickImageFromGallery(source);
+    if (image == null || !mounted) return;
     UserApi apiCaller = new UserApi();
     String status = await apiCaller.updateProfilePicture(
         userData: {'image': image, 'userId': sessionManager.getUser().id});
     if ('done' == status) {
       User user = await apiCaller
           .getById(userData: {'userId': sessionManager.getUser().id});
-      sessionManager.logout();
+      if (user == null || !mounted) return;
       sessionManager.createSession(user);
       sessionManager.loadSession();
       setState(() {});
@@ -249,8 +251,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     UserApi apiCaller = new UserApi();
                     String status = await apiCaller.delete(
                         userData: {'userId': sessionManager.getUser().id});
-                    if (status == 'done') {
-                      Navigator.pushNamed(context, LoginScreen.id);
+                    if (mounted && status == 'done') {
+                      sessionManager.logout();
+                      Navigator.pushNamedAndRemoveUntil(
+                          context, LoginScreen.id, (_) => false);
                     }
                   },
                   icon: Icon(

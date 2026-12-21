@@ -1,107 +1,114 @@
-# Fe Sektak
+# Fe Sektak mobile app
 
-A new Car Pooling application.
+Drivers offer rides and passengers request seats. The Flutter app connects to the [Laravel API](../fesektak-carpool-api/) for profiles, booking, notifications, location updates and reviews.
 
-## Main functionalities
-* Sign in/up
-* Access/edit Profile
-* Posting Rides/Requets
-* Catching up Rides
-* Real time drivers tracking
-* Real time notification System
-* Reviewing System for each of driver/passenger
+## Local setup
 
-## Installation  
- 1- visit https://github.com/MahmouedMohamed/Fe_Sektak_Web to find the backend & then you can download it <br/>
- 2- run php artisan migrate to create the database <br/>
- 3- run php artisan serve --host=192.168.1.100 to 110 "Your host IP" <br/>
- 4- make sure that your computer that hosts the backend is on the same network as your mobile <br/>
- 5- download this repo  <br/>
- 6- run the app from android studio <br/>
- 7- Enjoy! <br/>
+Use Flutter 1.22.6 with its bundled Dart SDK. Run `flutter pub get` in this directory. The Android debug build uses the emulator's host address at `http://10.0.2.2:8000/api/` by default. Start the API locally with `php artisan serve` before running the app.
+
+- For Android Maps, supply a platform-restricted key in place of `YOUR_GOOGLE_MAPS_API_KEY` in `android/app/src/main/AndroidManifest.xml`. The iOS target uses `ios/Runner/AppDelegate.swift`. Keep actual values out of commits.
+- For driver tracking, set `PUSHER_APP_KEY` and `PUSHER_APP_CLUSTER` with Flutter's `--dart-define` flags. Match the backend cluster. The default cluster is `eu`. Only the backend uses the Pusher secret.
+- For physical devices or iOS, set `API_BASE_URL` to a reachable HTTPS test endpoint ending in `/api/`. Use disposable data in a private test environment. The API uses legacy authentication and public ride channels. Do not use real personal details or live travel data.
+
+~~~sh
+flutter run --dart-define=API_BASE_URL=https://example.test/api/ --dart-define=PUSHER_APP_KEY=your-client-key --dart-define=PUSHER_APP_CLUSTER=eu
+~~~
+
+## Checks
+
+~~~sh
+flutter analyze
+flutter test
+flutter build bundle
+python integration/run.py
+~~~
+
+The last command requires Python 3.8+, Flutter and PHP 7.4 on PATH, PDO SQLite, and `composer install` in the sibling API project. It starts Laravel on a temporary loopback port, creates an isolated SQLite database and runs the Flutter HTTP clients through a booking and cancellation. Use a checkout without cached Laravel configuration. Email and external broadcasting are disabled for this run.
+
+The bundle check compiles Flutter assets and Dart code. Native builds still require an Android SDK or macOS with Xcode. Check camera, location permission prompts, Maps, Pusher and photo selection on a configured device.
 
 <h1>First Login</h1>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/1.jpg" width="300">
+<img src="./blob/1.jpg" width="300">
 
 <h1>Don't have account?</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/2.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/3.jpg" width="300">
+<img src="./blob/2.jpg" width="300">
+<img src="./blob/3.jpg" width="300">
 </p>
 
 <h1>Profile</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/6.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/7.jpg" width="300">
+<img src="./blob/6.jpg" width="300">
+<img src="./blob/7.jpg" width="300">
 </p>
 
 <h1>Home</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/4.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/5.jpg" width="300">
+<img src="./blob/4.jpg" width="300">
+<img src="./blob/5.jpg" width="300">
 </p>
 
 <h1>Now create a request</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/8.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/9.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/10.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/11.jpg" width="300">
+<img src="./blob/8.jpg" width="300">
+<img src="./blob/9.jpg" width="300">
+<img src="./blob/10.jpg" width="300">
+<img src="./blob/11.jpg" width="300">
 </p>
 
 <h1>On the other hand For the driver</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/28.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/29.jpg" width="300">
+<img src="./blob/28.jpg" width="300">
+<img src="./blob/29.jpg" width="300">
 </p>
 
 <h1>Access requests and catch up a ride</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/12.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/13.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/14.jpg" width="300">
+<img src="./blob/12.jpg" width="300">
+<img src="./blob/13.jpg" width="300">
+<img src="./blob/14.jpg" width="300">
 </p>
 
 <h1>On the other side</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/15.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/16.jpg" width="300">
+<img src="./blob/15.jpg" width="300">
+<img src="./blob/16.jpg" width="300">
 </p>
 
 <h1>Rides</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/17.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/18.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/19.jpg" width="300">
+<img src="./blob/17.jpg" width="300">
+<img src="./blob/18.jpg" width="300">
+<img src="./blob/19.jpg" width="300">
 </p>
 
 <h1>Now we are on</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/20.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/21.jpg" width="300">
+<img src="./blob/20.jpg" width="300">
+<img src="./blob/21.jpg" width="300">
 </p>
 
 
 <h1>Tracking user</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/22.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/23.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/24.jpg" width="300">
+<img src="./blob/22.jpg" width="300">
+<img src="./blob/23.jpg" width="300">
+<img src="./blob/24.jpg" width="300">
 </p>
 
 <h1>Now looking for my destination</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/25.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/26.jpg" width="300">
+<img src="./blob/25.jpg" width="300">
+<img src="./blob/26.jpg" width="300">
 </p>
 
 <h1>Time to review the driver</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/27.jpg" width="300">
+<img src="./blob/27.jpg" width="300">
 </p>
 
 <h1>On the other hand For the driver</h1>
 <p>
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/30.jpg" width="300">
-<img src="https://github.com/MahmouedMohamed/Fe_Sektak/blob/master/blob/31.jpg" width="300">
+<img src="./blob/30.jpg" width="300">
+<img src="./blob/31.jpg" width="300">
 </p>

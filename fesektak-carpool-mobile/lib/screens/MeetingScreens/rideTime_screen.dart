@@ -9,6 +9,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:vector_math/vector_math.dart' as math;
+import 'location_poll.dart';
 import '../main_screen.dart';
 import '../review_screen.dart';
 
@@ -22,7 +23,9 @@ class RideTimeScreen extends StatefulWidget {
 
 class _RideTimeScreenState extends State<RideTimeScreen> {
   final Ride ride;
-  GoogleMap googleMap;
+  final LocationPoll poll = LocationPoll();
+  Future<GoogleMap> map;
+  Future<Widget> progress;
   UserLocation userLocation;
   SessionManager sessionManager = new SessionManager();
   Set<Marker> markers = new Set();
@@ -34,24 +37,29 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
   void initState() {
     super.initState();
     userLocation = new UserLocation();
+    map = getGoogleMap();
+    progress = rideDone();
+  }
+
+  @override
+  void dispose() {
+    poll.cancel();
+    super.dispose();
   }
 
   Future<void> sendLocation() async {
-    Future.delayed(Duration(seconds: 10), () async {
-      await apiUserCaller.sendUserLocation(userData: {
-        'userId': sessionManager.getUser().id,
-        'locationLatitude': userLocation.getLatLng().latitude,
-        'locationLongitude': userLocation.getLatLng().longitude
-      }, rideData: {
-        'rideId': ride.rideId
-      });
-      sendLocation();
+    await apiUserCaller.sendUserLocation(userData: {
+      'userId': sessionManager.getUser().id,
+      'locationLatitude': userLocation.getLatLng().latitude,
+      'locationLongitude': userLocation.getLatLng().longitude
+    }, rideData: {
+      'rideId': ride.rideId
     });
   }
 
   initMarkers() {
     markers.clear();
-    ride.requests.forEach((request) {
+    ride.requests?.forEach((request) {
       markers.add(new Marker(
         markerId: new MarkerId(request.passenger.name),
         position:
@@ -96,28 +104,27 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
   }
 
   Future<Widget> rideDone() async {
-    if (userLocation.getLatLng() == null) {
+    await map;
+    final destination = LatLng(ride.endPointLatitude, ride.endPointLongitude);
+    while (mounted &&
+        calculateDistance(userLocation.getLatLng(), destination) * 1000 > 20) {
+      if (!await poll.wait(const Duration(seconds: 10)) || !mounted)
+        return null;
       await userLocation.getUserLocation();
+      if (!mounted) return null;
+      await sendLocation();
     }
-    if (markers.length == 0) {
-      initMarkers();
-    }
-    while (calculateDistance(userLocation.getLatLng(),
-                markers.elementAt(markers.length - 1).position) *
-            1000 >
-        20) {
-      await userLocation.getUserLocation();
-    }
+    if (!mounted) return null;
     return AlertDialog(
       title: Text("Thank you for using the app!"),
       content: Text(
-          'it seems that you are ${num.parse((calculateDistance(userLocation.getLatLng(), markers.elementAt(markers.length - 1).position) * 1000).toStringAsFixed(2))} Meter away from your destination.'),
+          'it seems that you are ${num.parse((calculateDistance(userLocation.getLatLng(), destination) * 1000).toStringAsFixed(2))} Meter away from your destination.'),
       actions: [
         FlatButton(
             child: Text("Start Review!"),
             onPressed: () async {
               String status = await deleteRide();
-              if (status == 'done') {
+              if (mounted && status == 'done') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -133,7 +140,7 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
             ),
             onPressed: () async {
               String status = await deleteRide();
-              if (status == 'done') {
+              if (mounted && status == 'done') {
                 Navigator.popAndPushNamed(context, MainPage.id);
               }
             })
@@ -148,7 +155,7 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
 
   getAcquiringWidget() {
     return FutureBuilder<Widget>(
-      future: rideDone(),
+      future: progress,
       builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
         if (snapshot.connectionState == ConnectionState.done &&
             snapshot.data != null) {
@@ -171,7 +178,7 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
       await userLocation.getUserLocation();
     }
     initMarkers();
-    return googleMap = GoogleMap(
+    return GoogleMap(
       mapType: MapType.normal,
       initialCameraPosition: CameraPosition(
           target: LatLng(userLocation.getLatLng().latitude,
@@ -190,12 +197,11 @@ class _RideTimeScreenState extends State<RideTimeScreen> {
 
   Widget showGoogleMap() {
     return FutureBuilder<GoogleMap>(
-      future: getGoogleMap(),
+      future: map,
       builder: (BuildContext context, AsyncSnapshot<GoogleMap> snapshot) {
         if (snapshot.connectionState == ConnectionState.done &&
             snapshot.data != null) {
-          sendLocation();
-          return googleMap;
+          return snapshot.data;
         } else if (snapshot.error != null) {
           return Text(
             'Error ${snapshot.error.toString()}',

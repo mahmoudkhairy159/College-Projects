@@ -94,7 +94,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         User user = await apiCaller.getById(
                             userData: {'userId': sessionManager.getUser().id});
                         if (user != null) {
-                          sessionManager.logout();
                           sessionManager.createSession(user);
                           sessionManager.loadSession();
                           Navigator.popAndPushNamed(context, MainPage.id);
