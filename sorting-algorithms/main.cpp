@@ -65,7 +65,7 @@ void selectionSort(int a[], int n)
     }
     display(a,5);
 }
-quickSortMidpivot(int arr[], int left, int right)   // at first would be called
+void quickSortMidpivot(int arr[], int left, int right)   // at first would be called
 {
     // with left =0 & right = size-1
     //pivot will be in mid
