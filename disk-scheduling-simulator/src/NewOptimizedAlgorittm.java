@@ -10,6 +10,7 @@ public class NewOptimizedAlgorittm {
 	}
 	public void NewOptimized(Vector <Integer>p,int start) {
 		int sum=0;
+		System.out.println("the New Optimized sequence is: ");
 		p.add(start);
 		p.sort(null);
 		for(int i=0;i<p.size();i++) {
@@ -18,7 +19,7 @@ public class NewOptimizedAlgorittm {
 			start=p.elementAt(i);
 		}
 		System.out.println(" ");
-		System.out.println("The total head movement of SSTF is:  "+sum);
+		System.out.println("The total head movement of New Optimized is:  "+sum);
 		System.out.println("****************************************************** ");
 		
 	}

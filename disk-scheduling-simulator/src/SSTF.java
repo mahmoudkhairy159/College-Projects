@@ -19,45 +19,22 @@ public class SSTF {
 	}
 	public void sstf(Vector<Integer>p,int start)
 	{
-		int sum=0;
-		int min=0;
-		int max=0;
-		int choosen;
-		int z=p.size();
+		long sum = 0;
 		System.out.println("the SSTF sequence is: ");
-		for(int i=0;i<z;i++)
-		{
-			p.add(start);
-			p.sort(null);
-			int off=p.indexOf(start);
-			if(off==0)
-			{
-				 max=p.elementAt(off+1);
-				 choosen=max;
+		while (!p.isEmpty()) {
+			int nearest = 0;
+			long distance = Math.abs((long) p.get(0) - start);
+			for (int i = 1; i < p.size(); i++) {
+				long candidate = Math.abs((long) p.get(i) - start);
+				// Break ties in favor of the lower cylinder.
+				if (candidate < distance || (candidate == distance && p.get(i) < p.get(nearest))) {
+					nearest = i;
+					distance = candidate;
+				}
 			}
-			else if(off==p.size()-1)
-			{
-				 min=p.elementAt(off-1);
-				 choosen=min;
-			}
-			else
-			{
-				 min=p.elementAt(off-1);
-				 max=p.elementAt(off+1);
-				 int x;int y;
-				 x=abs(min,start);
-				 y=abs(max,start);
-				 if(x>y) {choosen=max;}
-				 else {choosen=min;}
-			}
-			
-			
-			int offset=p.indexOf(choosen);
-			System.out.print(choosen+"    ");
-			sum+=abs(choosen,start);
-			start=choosen;
-			p.removeElementAt(offset);
-			p.removeElementAt(off);
+			start = p.remove(nearest);
+			sum += distance;
+			System.out.print(start + "    ");
 		}
 		System.out.println(" ");
 		System.out.println("The total head movement of SSTF is:  "+sum);

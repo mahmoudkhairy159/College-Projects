@@ -16,7 +16,7 @@ public class C_SCAN {
 		p.add(0);             //start_disk
 		p.sort(null);
 		int off=p.indexOf(start);
-		System.out.println("the C_Scan sequence is: ");
+		System.out.println("the C-SCAN sequence is: ");
 		for(int i=off+1;i<p.size();i++) {
 			System.out.print(p.elementAt(i)+"    ");
 			sum2+=abs(start,p.elementAt(i));
@@ -29,7 +29,7 @@ public class C_SCAN {
 		}
 		System.out.println(" ");
 		sum=sum1+sum2;
-		System.out.println("The total head movement of SSTF is:  "+sum);
+		System.out.println("The total head movement of C-SCAN is:  "+sum);
 		System.out.println("****************************************************** ");
 		
 		

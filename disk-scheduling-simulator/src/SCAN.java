@@ -14,7 +14,7 @@ public class SCAN {
 		p.add(0);
 		p.sort(null);
 		int off=p.indexOf(start);
-		System.out.println("the Scan sequence is: ");
+		System.out.println("the SCAN sequence is: ");
 		for(int i=off-1;i>=0;i--) {
 			System.out.print(p.elementAt(i)+"    ");
 			sum1+=abs(start,p.elementAt(i));
@@ -27,7 +27,7 @@ public class SCAN {
 		}
 		System.out.println(" ");
 		sum=sum1+sum2;
-		System.out.println("The total head movement of SSTF is:  "+sum);
+		System.out.println("The total head movement of SCAN is:  "+sum);
 		System.out.println("****************************************************** ");
 	}
 }

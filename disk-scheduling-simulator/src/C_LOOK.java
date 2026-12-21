@@ -15,7 +15,7 @@ public class C_LOOK {
 		p.add(start);
 		p.sort(null);
 		int off=p.indexOf(start);
-		System.out.println("the C_LOOK sequence is: ");
+		System.out.println("the C-LOOK sequence is: ");
 		for(int i=off+1;i<p.size();i++) {
 			System.out.print(p.elementAt(i)+"    ");
 			sum2+=abs(start,p.elementAt(i));
@@ -28,7 +28,7 @@ public class C_LOOK {
 		}
 		System.out.println(" ");
 		sum=sum1+sum2;
-		System.out.println("The total head movement of SSTF is:  "+sum);
+		System.out.println("The total head movement of C-LOOK is:  "+sum);
 		System.out.println("****************************************************** ");
 	}
 
