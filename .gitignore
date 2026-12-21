@@ -1,0 +1,12 @@
+.vs/
+.idea/workspace.xml
+*.vcxproj.user
+Debug/
+Release/
+**/bin/
+**/obj/
+disk-scheduling-simulator/out/
+__pycache__/
+.venv/
+.env
+**/0
