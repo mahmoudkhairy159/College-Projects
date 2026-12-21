@@ -59,7 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getGravatar()
     {
         $hash = md5(strtolower(trim($this->attributes['email'])));
-        return "http://gravatar.com/avatar/$hash";
+        return "https://gravatar.com/avatar/$hash";
     }
     public function hasPicture()
     {

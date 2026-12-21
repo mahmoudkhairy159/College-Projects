@@ -85,16 +85,18 @@ class RequestsController extends Controller
      */
     public function update(WebRequest $request, $id)
     {
-        $requestt = Request::find($id);
-        $requestt->update([
+        $requestt = Auth::user()->requests()->findOrFail($id);
+        $updated = $requestt->updateTrip([
             'meetPointLatitude' =>floatval( $request->meetPointLatitude),
             'meetPointLongitude' => floatval($request->meetPointLongitude),
             'destinationLatitude' => floatval($request->destinationLatitude),
             'destinationLongitude' => floatval($request->destinationLongitude),
             'neededSeats' => $request->neededSeats,
             'time' => $request->time,
-            'user_id' => $request->user_id
         ]);
+        if (!$updated) {
+            return redirect(route('requests.index'))->with('flashMessage', 'Cancel the booking before changing seats.');
+        }
         session()->flash('flashMessage', 'request is updated successfully',['timeout' => 100]);
         return redirect(route('requests.index'));
     }
@@ -107,8 +109,8 @@ class RequestsController extends Controller
      */
     public function destroy($id)
     {
-        $requestt = Request::find($id);
-        $requestt->delete();
+        $requestt = Auth::user()->requests()->findOrFail($id);
+        $requestt->deleteTrip();
         session()->flash('flashMessage', 'Request deleted successfully',['timeout' => 100]);
         return redirect(route('requests.index'));
     }
@@ -154,7 +156,7 @@ return (self::x(
                     $value->destinationLongitude
                 )<5);
             });
-            $rides== $filtered->values();
+            $rides = $filtered->values();
             return view('requestts.viewAvailableRides')->with('rides', $rides)->with('requestt', $requestt);
         }else{
             session()->flash('flashMessage', 'You already reserved a ride',['timeout' => 100]);
@@ -176,8 +178,10 @@ return (self::x(
     }
     public function cancelRide($request_id, $ride_id)
     {
-        $requestt = Request::find($request_id);
-        $requestt->ride->availableSeats=$requestt->ride->availableSeats+ $requestt->neededSeats;
+        $requestt = Auth::user()->requests()->where('ride_id', $ride_id)->findOrFail($request_id);
+        if ($requestt->response) {
+            $requestt->ride->increment('availableSeats', $requestt->neededSeats);
+        }
         $requestt->response=false;
         $requestt->ride_id = NULL;
         $requestt->save();

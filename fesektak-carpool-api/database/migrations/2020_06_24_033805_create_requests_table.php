@@ -38,6 +38,6 @@ class CreateRequestsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('requestts');
+        Schema::dropIfExists('requests');
     }
 }

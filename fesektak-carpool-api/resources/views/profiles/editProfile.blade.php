@@ -28,7 +28,7 @@
                 @if($user->car!=null)
                 <div class="form-group">
                   <label for="license">Car License:</label>
-                  <input type="text" name="license" class="form-control" value="{{$car->License}}">
+                  <input type="text" name="license" class="form-control" value="{{$car->license}}">
                 </div>
                 <div class="form-group">
                   <label for="model">Car Model:</label>

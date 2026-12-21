@@ -20,29 +20,23 @@ class UserController extends Controller
     }
     public function updateProfilePicture()
     {
-	$user = User::findOrFail(request('userId'));
-	$rules= ['picture' => ['required','image'],];
-	$validator = Validator::make(request()->all(),$rules);
-	if($validator->passes()){
-		$imagePath = request('picture')->store('uploads','public');
-		$user->profile->update([
-                            'picture' => $imagePath,
-                        ]);
-	}
-	$this->content['status'] = 'done';
-        return response()->json($this->content);
+        $user = User::findOrFail(request('userId'));
+        $validator = Validator::make(request()->all(), ['picture' => ['required', 'image']]);
+        if ($validator->fails()) {
+            return response()->json(['status' => 'undone', 'details' => $validator->errors()->all()]);
+        }
+
+        $path = request('picture')->store('uploads', 'public');
+        $user->profile->update(['picture' => $path]);
+        return response()->json(['status' => 'done']);
     }
+
     public function login()
     {
         if (Auth::attempt(['email' => request('email'), 'password' => request('password')])) {
             $user = Auth::user();
             if($user->hasVerifiedEmail()){
-                $this->content['user'] = $user;
-                $profile = $user->profile;
-                $profile->picture = url()->previous().'\/\/\/\/storage\/\/\/\/'.$profile->picture;
-                $this->content['user']['profile'] = $profile;
-                $this->content['user']['car'] = $user->car;
-                return response()->json($this->content);
+                return response()->json(['user' => $this->profileResponse($user)]);
             }else{
                 $this->content['error'] = "Please Verify Your Mail";
                 return response()->json($this->content);
@@ -54,13 +48,22 @@ class UserController extends Controller
     }
     public function getById()
     {
-        $user=User::find(request('userId'));
-	$profile = $user->profile;
- 	$profile->picture = url()->previous().'\/\/\/\/storage\/\/\/\/'.$profile->picture;
-        $user['profile']=$profile;
-	    $user['car']=$user->car;
+        return $this->profileResponse(User::findOrFail(request('userId')));
+    }
+
+    private function profileResponse(User $user): User
+    {
+        $user->load('profile', 'car');
+        $picture = optional($user->profile)->picture;
+        if (!$picture || strpos($picture, 'http://gravatar.com/avatar/') === 0) {
+            $user->profile->picture = $user->getGravatar();
+        } elseif (!filter_var($picture, FILTER_VALIDATE_URL)) {
+            $user->profile->picture = url('storage/'.$picture);
+        }
+
         return $user;
     }
+
     public function register()
     {
         $data = request()->all();
@@ -148,7 +151,7 @@ class UserController extends Controller
     }
     public function calcUserTotalReview()
     {
-        $user = User::find(request('userId'));
+        $user = User::findOrFail(request('userId'));
         $profile=$user->profile;
 
         $rate=$profile->rate+ request('rate');
@@ -177,20 +180,17 @@ class UserController extends Controller
         $user = User::findOrFail(request('user_id'));
         $rules = [
             'name' => ['required', 'string', 'max:255' ,'regex:/^[a-zA-Z]/'],
-            'phoneNumber' => ['required', 'string', 'min:8','regex:/^(0110|0111|0112)[0-9]{7}$/'],
+            'phoneNumber' => ['required', 'string', 'min:8','regex:/^(0110|0111|0112)[0-9]{7}$/', Rule::unique('users', 'phoneNumber')->ignore($user->id)],
             'password' => ['required', 'string', 'min:8'],
-            Rule::unique('phoneNumber')->ignore($user->mobileNum),
 
 
         ];
         $carRules = [
-                'license' => ['required','min:8','regex:/^[a-zA-Z0-9]{8}$/'],
-                Rule::unique('license')->ignore($user->license),
+                'license' => ['required','min:8','regex:/^[a-zA-Z0-9]{8}$/', Rule::unique('cars', 'license')->ignore(optional($user->car)->id)],
 
                 'model' => ['required','string',],
                 'color' => ['required','string',],
-                'userLicense' => ['required','min:8','regex:/^[0-9]{8}$/'],
-                Rule::unique('userLicense')->ignore($user->userLicense),
+                'userLicense' => ['required','min:8','regex:/^[0-9]{8}$/', Rule::unique('cars', 'userLicense')->ignore(optional($user->car)->id)],
 
         ];
         $validator = Validator::make($data, $rules);
@@ -232,7 +232,7 @@ class UserController extends Controller
             }
             $user->update([
                 'name'=>request('name'),
-                'mobileNum'=>request('phoneNumber'),
+                'phoneNumber'=>request('phoneNumber'),
                 'password'=>Hash::make(request('password')),
             ]);
             $this->content['status'] = 'done';

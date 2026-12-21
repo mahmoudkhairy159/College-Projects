@@ -7,6 +7,7 @@ use App\User;
 use App\Request;
 class Ride extends Model
 {
+    protected $casts = ['available' => 'boolean', 'availableSeats' => 'integer'];
     protected $fillable=['startPointLatitude','startPointLongitude','destinationLatitude','destinationLongitude','availableSeats','time','available','user_id'];
     public function user()
     {

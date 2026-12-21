@@ -7,7 +7,7 @@ use App\Notifications\RequestAccepted;
 use App\Request;
 use App\Ride;
 use Illuminate\Http\Request as WebRequest;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\User;
 
@@ -44,7 +44,7 @@ class RequestsController extends Controller
             'endPointLongitude' => ['required'],
             'numberOfNeededSeats' => ['required','regex:/^[1234]$/'],
             'time' => ['required'],
-            'userId' => ['required']
+            'userId' => ['required', 'exists:users,id']
         ];
         $validator = Validator::make( request()->all(), $rules);
         if ($validator->passes()) {
@@ -85,8 +85,8 @@ class RequestsController extends Controller
         ];
         $validator = Validator::make( request()->all(), $rules);
         if ($validator->passes()) {
-            $request=Request::find(request('requestId'));
-            $request->update([
+            $request=Request::findOrFail(request('requestId'));
+            $updated = $request->updateTrip([
             'meetPointLatitude' => request('meetPointLatitude'),
             'meetPointLongitude' =>request('meetPointLongitude'),
             'destinationLatitude' =>request('endPointLatitude'),
@@ -94,6 +94,9 @@ class RequestsController extends Controller
             'neededSeats' => request('numberOfNeededSeats'),
             'time' => request('time'),
         ]);
+            if (!$updated) {
+                return response()->json(['status' => 'undone', 'details' => ['Cancel the booking before changing seats.']]);
+            }
             $this->content['status'] = 'done';
             return response()->json($this->content);
         } else {
@@ -112,8 +115,7 @@ class RequestsController extends Controller
     public function destroy()
     {
         $request = Request::find(request('requestId'));
-        if ($request!=null) {
-            $request->delete();
+        if ($request && $request->deleteTrip()) {
             $this->content['status'] = 'done';
             return response()->json($this->content);
         } else {
@@ -124,7 +126,10 @@ class RequestsController extends Controller
 
  public function reject()
     {
-        $request = Request::find(request('requestId'));
+        $request = Request::findOrFail(request('requestId'));
+        if ($request->response) {
+            return response()->json(['status' => 'undone']);
+        }
         $request->ride_id = null;
         $request->save();
 	    $this->content['status'] = 'done';
@@ -134,7 +139,11 @@ class RequestsController extends Controller
     public function sendRequest()
     {
         $request= Request::findOrFail(request('requestId'));
-        $request->ride_id = request('rideId');
+        $ride = Ride::findOrFail(request('rideId'));
+        if ($request->response || !$ride->available || $ride->availableSeats < $request->neededSeats) {
+            return response()->json(['status' => 'unAvailable']);
+        }
+        $request->ride_id = $ride->id;
         $request->save();
         $request->ride->user->notify(new RequestSent($request));   //driver
         $this->content['status'] = 'done';
@@ -144,42 +153,38 @@ class RequestsController extends Controller
 
     public function acceptRequest()
     {
-        $request = Request::find(request('requestId'));
-        $ride = Ride::find(request('rideId'));
-        if ($ride->availableSeats >= $request->neededSeats && $request->response == false) {
-            $request->update([
-                'response' => true,
-                'ride_id' => $ride->id,
-            ]);
-            $ride->update([
-                'availableSeats' => $ride->availableSeats - $request->neededSeats,
-            ]);
-            $request->user->notify(new RequestAccepted($ride));   //driver
-            $this->content['status'] = 'done';
-            return response()->json($this->content);
-        } else {
-            $this->content['status'] = 'unAvailable';
-            return response()->json($this->content);
-        }
+        return DB::transaction(function () {
+            $ride = Ride::lockForUpdate()->findOrFail(request('rideId'));
+            $request = Request::lockForUpdate()->findOrFail(request('requestId'));
+            if (!$ride->available || $request->ride_id != $ride->id || $request->response ||
+                $ride->availableSeats < $request->neededSeats) {
+                return response()->json(['status' => 'unAvailable']);
+            }
+
+            $request->update(['response' => true]);
+            $ride->decrement('availableSeats', $request->neededSeats);
+            $request->user->notify(new RequestAccepted($ride, $request->id));
+            return response()->json(['status' => 'done']);
+        });
     }
 
     public function cancelRequest()
     {
-        $user=User::find(request('userId'));
-        $request = Request::find(request('requestId'));
-        if($user->id !=  $request->user->id){//driver canel request
-            $request->user->notify(new RequestCanceled($request,$user)); //notify passenger
-        }else{//passenger cancel request
-            $request->ride->user->notify(new RequestCanceled($request,$user)); //notify driver
-        }
-        $request->ride->availableSeats=$request->ride->availableSeats + $request->neededSeats;
-        $request->ride->save();
-        $request->response=false;
-        $request->ride_id = NULL;
-        $request->save();
-        $this->content['status'] = 'done';
-        return response()->json($this->content);
+        return DB::transaction(function () {
+            $user = User::findOrFail(request('userId'));
+            $request = Request::lockForUpdate()->findOrFail(request('requestId'));
+            $ride = $request->ride;
+            if (!$ride || ($user->id != $request->user_id && $user->id != $ride->user_id)) {
+                return response()->json(['status' => 'undone']);
+            }
+
+            $recipient = $user->id == $request->user_id ? $ride->user : $request->user;
+            $recipient->notify(new RequestCanceled($request, $user));
+            if ($request->response) {
+                $ride->increment('availableSeats', $request->neededSeats);
+            }
+            $request->update(['response' => false, 'ride_id' => null]);
+            return response()->json(['status' => 'done']);
+        });
     }
-
-
 }

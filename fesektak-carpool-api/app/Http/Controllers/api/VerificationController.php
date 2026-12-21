@@ -23,6 +23,10 @@ class VerificationController extends Controller
     }
 
     public function resend() {
+        if (!auth()->check()) {
+            return response()->json(['msg' => 'Unauthenticated.'], 401);
+        }
+
         if (auth()->user()->hasVerifiedEmail()) {
             return response()->json(["msg" => "Email already verified."], 400);
         }

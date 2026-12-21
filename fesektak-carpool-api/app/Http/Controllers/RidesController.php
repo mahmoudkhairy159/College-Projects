@@ -116,7 +116,7 @@ class RidesController extends Controller
     public function viewSentRequests($id)
     {
         $ride = Ride::find($id);
-        $requests = Ride::find($id)->requests->where('neeededSeats', '<=', $ride->availableSeats)->where('response', false);
+        $requests = $ride->requests->where('neededSeats', '<=', $ride->availableSeats)->where('response', false);
         return view('rides.viewSentRequests')->with('requests', $requests)->with('ride', $ride);
     }
 
@@ -127,7 +127,7 @@ class RidesController extends Controller
     {
         $requestt = Request::find($request_id);
         $ride = Ride::find($ride_id);
-        if ($ride->availableSeats >= $requestt->neededSeats && $requestt->response == false) {
+        if ($ride->available && $requestt->ride_id == $ride->id && $ride->availableSeats >= $requestt->neededSeats && !$requestt->response) {
             $requestt->update([
                 'response' => true,
                 'ride_id' => $ride->id,
@@ -135,17 +135,12 @@ class RidesController extends Controller
             $ride->update([
                 'availableSeats' => $ride->availableSeats - $requestt->neededSeats,
             ]);
-            $requestt->user->notify(new RequestAccepted($ride));   //driver
+            $requestt->user->notify(new RequestAccepted($ride, $requestt->id));   //driver
             session()->flash('flashMessage', 'Request is accepted successfully', ['timeout' => 100]);
-            $requests = Request::where('id', '<>', $request_id)->get();
-            return view('rides.viewSentRequests')->with('requests', $requests)->with('ride', $ride);
         } else {
-            $requests = Request::where('id', '<>', $request_id)->where('response',false);
-            if ($requests->count() > 0) {
-                session()->flash('flashMessage', 'You do not have enough seats for this request', ['timeout' => 100]);
-            }
-            return view('rides.viewSentRequests')->with('requests', $requests)->with('ride', $ride);
+            session()->flash('flashMessage', 'Request unavailable or not enough seats.');
         }
 
+        return $this->viewSentRequests($ride->id);
     }
 }

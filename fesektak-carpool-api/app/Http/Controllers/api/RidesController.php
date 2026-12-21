@@ -72,38 +72,32 @@ public static function calcDistance(
     public function viewAvailableRides()
     {
         $request = Request::findOrFail(request('requestId'));
-        if ($request->response == false) {
-            $rides = Ride::all()
-            ->where('user_id', '<>', $request->user_id)
-            ->where('time', '>=', $request->time)
-            ->where('availableSeats', '>=', $request->neededSeats)
-            ->where('available', true);
-            $filtered = $rides->filter(function ($ride, $key) use ($request) {
-return (self::calcDistance(
-                    $request->destinationLatitude,
-                    $request->destinationLongitude,
-                    $ride->destinationLatitude,
-                    $ride->destinationLongitude
-                )<=5);
-            });
-
-            $price=self::calcDistance(
-                $request->meetPointLatitude,
-                $request->meetPointLongitude,
-                $request->destinationLatitude,
-                $request->destinationLongitude
-            )*.5;
-          
-            $this->content['rides'] = $filtered->values();
-            $this->content['price'] = round($price,2);
-
-            return response()->json($this->content);
+        if ($request->response) {
+            $rides = $request->ride()->get();
         } else {
-            $this->content['rides'] = $request->ride;
-            return response()->json($this->content);
+            $rides = Ride::where('user_id', '<>', $request->user_id)
+                ->where('time', '>=', $request->time)
+                ->where('availableSeats', '>=', $request->neededSeats)
+                ->where('available', true)
+                ->get()
+                ->filter(function ($ride) use ($request) {
+                    return self::calcDistance(
+                        $request->destinationLatitude,
+                        $request->destinationLongitude,
+                        $ride->destinationLatitude,
+                        $ride->destinationLongitude
+                    ) <= 5;
+                });
         }
-    }
 
+        $miles = self::calcDistance(
+            $request->meetPointLatitude,
+            $request->meetPointLongitude,
+            $request->destinationLatitude,
+            $request->destinationLongitude
+        );
+        return response()->json(['rides' => $rides->values(), 'price' => round($miles * 0.5, 2)]);
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -121,7 +115,7 @@ return (self::calcDistance(
             'endPointLongitude' => ['required'],
             'availableSeats' => ['required','regex:/^[01234]$/'],
             'time' => ['required'],
-            'userId' => ['required']
+            'userId' => ['required', 'exists:users,id']
 
         ];
         $validator = Validator::make($data, $rules);
@@ -165,7 +159,7 @@ return (self::calcDistance(
         ];
         $validator = Validator::make($data, $rules);
         if ($validator->passes()) {
-            $ride=Ride::find(request('rideId'));
+            $ride=Ride::findOrFail(request('rideId'));
             $ride->update([
                 'startPointLatitude' =>request('startPointLatitude'),
                 'startPointLongitude' =>request('startPointLongitude'),
@@ -173,7 +167,7 @@ return (self::calcDistance(
                 'destinationLongitude' =>request('endPointLongitude'),
                 'availableSeats' =>request('availableSeats'),
                 'time' => request('time'),
-                'available' => request('available'),
+                'available' => request('available', $ride->available),
             ]);
             $this->content['status'] = 'done';
             return response()->json($this->content);
@@ -186,7 +180,7 @@ return (self::calcDistance(
 
     public function cancelRide()
     {
-        $ride = Ride::find(request('rideId'));
+        $ride = Ride::findOrFail(request('rideId'));
         foreach($ride->requests as $request){
             $request->user->notify(new RideCanceled($request)); //notify passenger
             $request->response=false;

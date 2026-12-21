@@ -11,15 +11,17 @@ class RequestAccepted extends Notification
 {
     use Queueable;
     public $ride;
+    private $requestId;
 
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($ride)
+    public function __construct($ride, $requestId)
     {
-        $this->ride=$ride;
+        $this->ride = $ride;
+        $this->requestId = $requestId;
     }
 
     /**
@@ -41,10 +43,9 @@ class RequestAccepted extends Notification
      */
     public function toDatabase($notifiable)
     {
-        $request=$this->ride->requests->where('ride_id',$this->ride->id)->first()->id;
         return [
             'user' => $this->ride->user->name,
-            'requestId'=>$request,
+            'requestId' => $this->requestId,
         ];
     }
 

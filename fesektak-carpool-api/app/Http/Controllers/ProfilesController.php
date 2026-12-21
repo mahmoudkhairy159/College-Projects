@@ -59,7 +59,7 @@ class ProfilesController extends Controller
         $user->update([
             'name'=>$request->name,
             'email'=>$request->email,
-            'mobileNum'=>$request->mobileNum,
+            'phoneNumber'=>$request->phoneNumber,
 
         ]);
 
