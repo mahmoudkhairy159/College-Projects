@@ -9,15 +9,16 @@ class Request {
   double endPointLongitude;
   MeetPoint meetPoint;
   bool response;
-  bool spam;
-  String rideId;
-  Request(
-      {this.requestId,
-      this.passenger,
-      this.numberOfNeededSeats,
-      this.response,
-      this.endPointLatitude,
-      this.endPointLongitude,
-      this.meetPoint,
-      this.rideId});
+  bool spam = false;
+  String? rideId;
+  Request({
+    required this.requestId,
+    required this.passenger,
+    required this.numberOfNeededSeats,
+    required this.response,
+    required this.endPointLatitude,
+    required this.endPointLongitude,
+    required this.meetPoint,
+    this.rideId,
+  });
 }

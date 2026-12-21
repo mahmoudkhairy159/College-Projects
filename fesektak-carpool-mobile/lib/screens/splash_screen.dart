@@ -1,7 +1,8 @@
 import 'dart:async';
+
 import 'package:fe_sektak/session/session_manager.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'RegisterationScreens/login_screen.dart';
 import 'main_screen.dart';
 
@@ -13,16 +14,20 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreen extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  SessionManager sessionManager;
-  AnimationController _animationController;
-  Animation<Color> _colorAnimation;
+  late SessionManager sessionManager;
+  late AnimationController _animationController;
+  late Animation<Color?> _colorAnimation;
   @override
   void initState() {
     super.initState();
-    _animationController =
-        AnimationController(vsync: this, duration: Duration(seconds: 3));
-    _colorAnimation = ColorTween(begin: Colors.green, end: Colors.blue)
-        .animate(_animationController);
+    _animationController = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 3),
+    );
+    _colorAnimation = ColorTween(
+      begin: Colors.green,
+      end: Colors.blue,
+    ).animate(_animationController);
     sessionManager = SessionManager();
     start();
   }
@@ -37,9 +42,12 @@ class _SplashScreen extends State<SplashScreen>
       return;
     }
     if (!mounted) return;
-    if (sessionManager.isLoggin()) sessionManager.loadSession();
+    await sessionManager.loadSession();
+    if (!mounted) return;
     Navigator.pushReplacementNamed(
-        context, sessionManager.isLoggin() ? MainPage.id : LoginScreen.id);
+      context,
+      sessionManager.isLoggin() ? MainPage.id : LoginScreen.id,
+    );
   }
 
   @override
@@ -52,44 +60,42 @@ class _SplashScreen extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Material(
       child: AnimatedContainer(
+        alignment: Alignment.center,
+        padding: EdgeInsets.only(right: 40, left: 40),
+        duration: Duration(seconds: 3),
+        decoration: BoxDecoration(color: Colors.black),
+        child: Stack(
           alignment: Alignment.center,
-          padding: EdgeInsets.only(right: 40, left: 40),
-          duration: Duration(seconds: 3),
-          decoration: BoxDecoration(color: Colors.black),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  FadeTransition(
-                    opacity: _animationController,
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width / 3,
-                      height: MediaQuery.of(context).size.height / 3,
-                      child: Image.asset('assets/images/road.png'),
-                    ),
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                FadeTransition(
+                  opacity: _animationController,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width / 3,
+                    height: MediaQuery.of(context).size.height / 3,
+                    child: Image.asset('assets/images/road.png'),
                   ),
-                  Text(
-                    'Fe Sektak',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.0,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-              Padding(
-                padding: EdgeInsets.only(bottom: 40),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      AnimatedBuilder(
-                        animation: _animationController,
-                        builder: (context, _) => Column(children: [
+                ),
+                Text(
+                  'Fe Sektak',
+                  style: TextStyle(color: Colors.white, fontSize: 16.0),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+            Padding(
+              padding: EdgeInsets.only(bottom: 40),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    AnimatedBuilder(
+                      animation: _animationController,
+                      builder: (context, _) => Column(
+                        children: [
                           Text(
                             _animationController.isCompleted
                                 ? 'Welcome'
@@ -101,14 +107,16 @@ class _SplashScreen extends State<SplashScreen>
                             valueColor: _colorAnimation,
                             backgroundColor: Colors.white,
                           ),
-                        ]),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          )),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

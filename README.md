@@ -8,8 +8,8 @@ Each title links to setup notes. The directory link opens the source. Run comman
 
 | Project | Technologies | Directory |
 | --- | --- | --- |
-| [Fe Sektak carpool mobile app](#fe-sektak-carpool-mobile-app) | Flutter · Dart · Dio · Google Maps · Geolocator · Pusher | [`fesektak-carpool-mobile/`](./fesektak-carpool-mobile/) |
-| [Fe Sektak carpool API](#fe-sektak-carpool-api) | PHP · Laravel 7 · MySQL · Composer · Pusher | [`fesektak-carpool-api/`](./fesektak-carpool-api/) |
+| [Fe Sektak carpool mobile app](#fe-sektak-carpool-mobile-app) | Flutter · Dart · http · Google Maps · Geolocator · Pusher | [`fesektak-carpool-mobile/`](./fesektak-carpool-mobile/) |
+| [Fe Sektak carpool API](#fe-sektak-carpool-api) | PHP · Laravel 13 · MySQL · Composer · Pusher | [`fesektak-carpool-api/`](./fesektak-carpool-api/) |
 | [Bank account manager](#bank-account-manager) | C++ · Visual Studio | [`bank-account-manager/`](./bank-account-manager/) |
 | [Library loan manager](#library-loan-manager) | C++ · Visual Studio | [`library-loan-manager/`](./library-loan-manager/) |
 | [House votes decision tree](#house-votes-decision-tree) | Python · pandas · scikit-learn · Matplotlib | [`house-votes-decision-tree/`](./house-votes-decision-tree/) |
@@ -26,9 +26,9 @@ Each title links to setup notes. The directory link opens the source. Run comman
 ## Technologies
 
 - **Languages** include C++, Java, Python, PHP, Dart and JavaScript.
-- **Frameworks and libraries** include Laravel, Flutter, Dio, Google Maps, Geolocator, Pusher, pandas, NumPy, SciPy, scikit-learn and Matplotlib.
+- **Frameworks and libraries** include Laravel, Flutter, http, Google Maps, Geolocator, Pusher, pandas, NumPy, SciPy, scikit-learn and Matplotlib.
 - **Data storage** includes MySQL for Fe Sektak, local text datasets for the classifiers and in-memory structures for the C++ exercises.
-- **Tools** include Visual Studio, Code::Blocks, Eclipse, the JDK, Composer, Laravel Mix, Android Studio and the Flutter SDK.
+- **Tools** include Visual Studio, Code::Blocks, Eclipse, the JDK, Composer, esbuild, Android Studio and the Flutter SDK.
 
 ### Python setup
 
@@ -44,21 +44,21 @@ The projects retain their original layouts and course-era dependencies. The inst
 
 Drivers can offer rides and passengers can request them. The app includes profiles, live location tracking, notifications and reviews.
 
-**[Project directory](./fesektak-carpool-mobile/)** · Flutter · Dart · Dio · Google Maps · Geolocator · Pusher
+**[Project directory](./fesektak-carpool-mobile/)** · Flutter · Dart · http · Google Maps · Geolocator · Pusher
 
 **Structure** — Start at `lib/main.dart`. Screens, data models and HTTP calls live in `lib/screens/`, `lib/models/` and `lib/api_callers/`. The [screenshot gallery](./fesektak-carpool-mobile/blob/) shows the original flows.
 
-**Run** — Use Flutter 1.22.6 and the [local API](#fe-sektak-carpool-api). Run `flutter pub get`, then `flutter run` on an Android emulator. See the [mobile setup and tests](./fesektak-carpool-mobile/README.md) for Maps, Pusher, device configuration and the integration test.
+**Run** — Use Flutter 3.50.3 and the [local API](#fe-sektak-carpool-api). Run `flutter pub get`, then `flutter run` on an Android emulator. See the [mobile setup and tests](./fesektak-carpool-mobile/README.md) for Maps, Pusher, device configuration and the integration test.
 
 ## Fe Sektak carpool API
 
 The mobile app uses this service to manage accounts, cars and rides. Drivers can respond to passenger requests, and the service handles location updates, notifications and reviews.
 
-**[Project directory](./fesektak-carpool-api/)** · PHP · Laravel 7 · MySQL · Composer · Pusher
+**[Project directory](./fesektak-carpool-api/)** · PHP · Laravel 13 · MySQL · Composer · Pusher
 
 **Structure** — Follow endpoints from `routes/api.php` to `app/Http/Controllers/api/`. Database migrations are under `database/migrations/`.
 
-**Run** — Use PHP 7.4 and Composer. Run `composer install`, copy `.env.example` to `.env`, then configure an empty MySQL database, mail and Pusher. Run `php artisan key:generate`, `php artisan migrate` and `php artisan serve`. See the [API test instructions](./fesektak-carpool-api/README.md) before using this legacy application. Keep it isolated from public networks.
+**Run** — Use PHP 8.4 and Composer 2. Run `composer install`, copy `.env.example` to `.env`, then configure an empty MySQL database, mail and Pusher. Run `php artisan key:generate`, `php artisan migrate`, `php artisan storage:link` and `php artisan serve`. See the [API setup and migration instructions](./fesektak-carpool-api/README.md) for existing databases, token authentication and tests.
 
 ## Bank account manager
 

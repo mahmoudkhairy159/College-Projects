@@ -1,10 +1,11 @@
 import 'dart:convert';
+
 import 'package:fe_sektak/models/request.dart';
 import 'package:fe_sektak/models/ride.dart';
 import 'package:fe_sektak/models/user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'api_caller.dart';
-import 'package:http/http.dart' as http;
 import 'user_api.dart';
 
 class RideApi {
@@ -18,8 +19,7 @@ class RideApi {
       'availableSeats': rideData['availableSeats'].toString(),
       'time': apiTime(rideData['time']),
     };
-    var response = await http.post(Uri.encodeFull(URL + 'ride'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('POST', 'ride', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -29,9 +29,10 @@ class RideApi {
   }
 
   delete({rideData}) async {
-    var response = await http.delete(
-        Uri.encodeFull(URL + 'ride?rideId=${rideData['rideId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'DELETE',
+      'ride?rideId=${rideData['rideId']}',
+    );
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -46,44 +47,56 @@ class RideApi {
   }
 
   getAvailableRides({userData, requestData}) async {
-    var response = await http.get(
-        Uri.encodeFull(URL + 'availableRides?requestId=${requestData['requestId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'GET',
+      'availableRides?requestId=${requestData['requestId']}',
+    );
     if (response.statusCode != 200) {
-      return null;
+      throw Exception('Could not load rides.');
     } else {
       var convertDataToJson = jsonDecode(response.body);
-      List<Ride> returnedRides =
-          modelCreator.getRidesFromJson(convertDataToJson['rides']);
+      List<Ride> returnedRides = modelCreator.getRidesFromJson(
+        convertDataToJson['rides'],
+      );
       for (int index = 0; index < returnedRides.length; index++) {
-        User user = await new UserApi()
-            .getById(userData: {'userId': returnedRides[index].driver.id});
+        User? user = await new UserApi().getById(
+          userData: {'userId': returnedRides[index].driver.id},
+        );
+        if (user == null) throw Exception('Could not load driver.');
         returnedRides[index].driver = user;
       }
-      return [returnedRides,convertDataToJson['price'].toString()];
+      return [returnedRides, convertDataToJson['price'].toString()];
     }
   }
 
   getAll({userData, requestData}) async {
-    var response = await http.get(
-        Uri.encodeFull(URL + 'allRides?userId=${userData['userId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'GET',
+      'allRides?userId=${userData['userId']}',
+    );
     if (response.statusCode != 200) {
-      return null;
+      throw Exception('Could not load rides.');
     }
     var convertDataToJson = jsonDecode(response.body);
-    List<Ride> returnedRides =
-        modelCreator.getRidesFromJson(convertDataToJson['rides']);
+    List<Ride> returnedRides = modelCreator.getRidesFromJson(
+      convertDataToJson['rides'],
+    );
     for (int index = 0; index < returnedRides.length; index++) {
       if (convertDataToJson['rides'][index]['requests'] != null) {
-        List<Request> requests = modelCreator
-            .getRequestsFromJson(convertDataToJson['rides'][index]['requests']);
-        for (int requestIndex = 0;
-            requestIndex < requests.length;
-            requestIndex++) {
-          User user = await UserApi().getById(userData: {
-            'userId': requests[requestIndex].passenger.id.toString()
-          });
+        List<Request> requests = modelCreator.getRequestsFromJson(
+          convertDataToJson['rides'][index]['requests'],
+        );
+        for (
+          int requestIndex = 0;
+          requestIndex < requests.length;
+          requestIndex++
+        ) {
+          User? user = await UserApi().getById(
+            userData: {
+              'userId': requests[requestIndex].passenger.id.toString(),
+            },
+          );
+          if (user == null) throw Exception('Could not load passenger.');
           requests[requestIndex].passenger = user;
         }
         returnedRides[index].requests = requests;
@@ -103,8 +116,7 @@ class RideApi {
       'time': apiTime(rideData['time']),
       'available': rideData['available'] ? 1.toString() : 0.toString(),
     };
-    var response = await http.put(Uri.encodeFull(URL + 'ride'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'ride', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -112,12 +124,10 @@ class RideApi {
       return convertDataToJson['status'];
     }
   }
+
   cancel({userData, rideData, requestData}) async {
-    var body = {
-      'rideId': rideData['rideId'],
-    };
-    var response = await http.put(Uri.encodeFull(URL + 'cancelRide'),
-        headers: {"Accept": "application/json"}, body: body);
+    var body = {'rideId': rideData['rideId']};
+    var response = await apiRequest('PUT', 'cancelRide', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {

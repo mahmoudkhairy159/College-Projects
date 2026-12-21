@@ -1,25 +1,26 @@
 import 'dart:async';
+
 import 'package:fe_sektak/models/user_location.dart';
 import 'package:fe_sektak/session/session_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:flutter/cupertino.dart';
-
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 class ShowMarkersScreen extends StatefulWidget {
   static const String id = 'ShowMarkers_Screen';
-  final first,second;
+  final LatLng first, second;
 
-  const ShowMarkersScreen({Key key, this.first, this.second}) : super(key: key);
+  const ShowMarkersScreen({Key? key, required this.first, required this.second})
+    : super(key: key);
   @override
-  _ShowMarkersState createState() => _ShowMarkersState(first,second);
+  _ShowMarkersState createState() => _ShowMarkersState(first, second);
 }
 
 class _ShowMarkersState extends State<ShowMarkersScreen> {
   final LatLng first, second;
-  GoogleMap googleMap;
-  UserLocation userLocation;
-  Set<Marker> markers = new Set();
+  late GoogleMap googleMap;
+  late UserLocation userLocation;
+  Set<Marker> markers = <Marker>{};
   SessionManager sessionManager = new SessionManager();
 
   _ShowMarkersState(this.first, this.second);
@@ -28,10 +29,12 @@ class _ShowMarkersState extends State<ShowMarkersScreen> {
     super.initState();
     userLocation = new UserLocation();
   }
+
   initMarkers() {
     markers.clear();
     for (int index = 0; index < 2; index++) {
-      markers.add(new Marker(
+      markers.add(
+        new Marker(
           markerId: index == 0
               ? new MarkerId('Start Point')
               : new MarkerId('End Point'),
@@ -41,20 +44,27 @@ class _ShowMarkersState extends State<ShowMarkersScreen> {
           icon: index == 0
               ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed)
               : BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueGreen),
+                  BitmapDescriptor.hueGreen,
+                ),
           infoWindow: index == 0
               ? InfoWindow(title: 'Start Point')
-              : InfoWindow(title: 'End Point')));
+              : InfoWindow(title: 'End Point'),
+        ),
+      );
     }
   }
+
   Future<GoogleMap> getGoogleMap() async {
     await userLocation.getUserLocation();
     initMarkers();
     return googleMap = GoogleMap(
       initialCameraPosition: CameraPosition(
-          target: LatLng(userLocation.getLatLng().latitude,
-              userLocation.getLatLng().longitude),
-          zoom: 18),
+        target: LatLng(
+          userLocation.getLatLng()!.latitude,
+          userLocation.getLatLng()!.longitude,
+        ),
+        zoom: 18,
+      ),
       markers: markers,
       myLocationEnabled: true,
       zoomGesturesEnabled: true,
@@ -70,16 +80,10 @@ class _ShowMarkersState extends State<ShowMarkersScreen> {
             snapshot.data != null) {
           return googleMap;
         } else if (snapshot.error != null) {
-          return Text(
-            'Error! ${snapshot.error}',
-            textAlign: TextAlign.center,
-          );
+          return Text('Error! ${snapshot.error}', textAlign: TextAlign.center);
         } else {
           return Center(
-            child: CupertinoActivityIndicator(
-              radius: 30,
-              animating: true,
-            ),
+            child: CupertinoActivityIndicator(radius: 30, animating: true),
           );
         }
       },
@@ -89,20 +93,15 @@ class _ShowMarkersState extends State<ShowMarkersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          leading: BackButton(
-//            onPressed: () => Navigator.popAndPushNamed(context, MainPage.id),
-          ),
-          title: Text('Show Markers'),
+      resizeToAvoidBottomInset: true,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        leading: BackButton(
+          //            onPressed: () => Navigator.popAndPushNamed(context, MainPage.id),
         ),
-        body: Stack(
-          children: <Widget>[
-            Container(
-              child: showGoogleMap(),
-            ),
-          ],
-        ));
+        title: Text('Show Markers'),
+      ),
+      body: Stack(children: <Widget>[Container(child: showGoogleMap())]),
+    );
   }
 }

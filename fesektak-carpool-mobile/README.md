@@ -4,11 +4,11 @@ Drivers offer rides and passengers request seats. The Flutter app connects to th
 
 ## Local setup
 
-Use Flutter 1.22.6 with its bundled Dart SDK. Run `flutter pub get` in this directory. The Android debug build uses the emulator's host address at `http://10.0.2.2:8000/api/` by default. Start the API locally with `php artisan serve` before running the app.
+Use Flutter 3.50.3 with Dart 3.14.3. Android builds require JDK 17 and the Android SDK. The minimum Android API level is 24. For iOS 15 or later use macOS, Xcode and CocoaPods. Run `flutter pub get` in this directory. The Android debug build uses the emulator's host address at `http://10.0.2.2:8000/api/` by default. Start the API locally with `php artisan serve` before running the app.
 
 - For Android Maps, supply a platform-restricted key in place of `YOUR_GOOGLE_MAPS_API_KEY` in `android/app/src/main/AndroidManifest.xml`. The iOS target uses `ios/Runner/AppDelegate.swift`. Keep actual values out of commits.
 - For driver tracking, set `PUSHER_APP_KEY` and `PUSHER_APP_CLUSTER` with Flutter's `--dart-define` flags. Match the backend cluster. The default cluster is `eu`. Only the backend uses the Pusher secret.
-- For physical devices or iOS, set `API_BASE_URL` to a reachable HTTPS test endpoint ending in `/api/`. Use disposable data in a private test environment. The API uses legacy authentication and public ride channels. Do not use real personal details or live travel data.
+- For physical devices or iOS, set `API_BASE_URL` to a reachable HTTPS test endpoint ending in `/api/`. Use disposable data in a private test environment. The app stores the Laravel Sanctum token in secure storage. Sign in again after upgrading or when the 30-day token expires. Driver tracking uses a private channel for each ride. Only the driver and accepted passengers can subscribe.
 
 ~~~sh
 flutter run --dart-define=API_BASE_URL=https://example.test/api/ --dart-define=PUSHER_APP_KEY=your-client-key --dart-define=PUSHER_APP_CLUSTER=eu
@@ -23,9 +23,9 @@ flutter build bundle
 python integration/run.py
 ~~~
 
-The last command requires Python 3.8+, Flutter and PHP 7.4 on PATH, PDO SQLite, and `composer install` in the sibling API project. It starts Laravel on a temporary loopback port, creates an isolated SQLite database and runs the Flutter HTTP clients through a booking and cancellation. Use a checkout without cached Laravel configuration. Email and external broadcasting are disabled for this run.
+The last command requires Python 3.8+, Flutter and PHP 8.4 on PATH, PDO SQLite, and `composer install` in the sibling API project. It starts Laravel on a temporary loopback port, creates an isolated SQLite database and runs the Flutter HTTP clients through a booking and cancellation. Use a checkout without cached Laravel configuration. Email and external broadcasting are disabled for this run.
 
-The bundle check compiles Flutter assets and Dart code. Native builds still require an Android SDK or macOS with Xcode. Check camera, location permission prompts, Maps, Pusher and photo selection on a configured device.
+The default bundle check requires the Android SDK. For a portable check of assets and Dart compilation without an Android SDK, use `flutter build bundle --target-platform=linux-x64`. This does not produce an APK or exercise mobile plugins. Native builds still require an Android SDK or macOS with Xcode. Check camera, location permission prompts, Maps, Pusher and photo selection on a configured device.
 
 <h1>First Login</h1>
 <img src="./blob/1.jpg" width="300">

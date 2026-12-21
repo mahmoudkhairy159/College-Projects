@@ -1,6 +1,6 @@
 import 'dart:convert';
+
 import 'api_caller.dart';
-import 'package:http/http.dart' as http;
 
 class ReviewApi {
   create({userData}) async {
@@ -8,8 +8,7 @@ class ReviewApi {
       'userId': userData['userId'].toString(),
       'rate': userData['rate'].toString(),
     };
-    var response = await http.post(Uri.encodeFull(URL + 'review'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('POST', 'review', body: body);
     var convertDataToJson = jsonDecode(response.body);
     return convertDataToJson['status'];
   }

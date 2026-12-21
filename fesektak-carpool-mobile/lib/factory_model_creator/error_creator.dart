@@ -1,8 +1,7 @@
 class ErrorCreator {
-  List<String> getRegisterErrorsFromJson(json) {
-    List<String> errors = new List<String>();
-    List.generate(9, (index) => errors.add(null));
-    List<dynamic> errorDetails = json;
+  List<String?> getRegisterErrorsFromJson(json) {
+    final errors = List<String?>.filled(9, null);
+    List<dynamic> errorDetails = json ?? [];
     errorDetails.forEach((errorDetail) {
       if (errorDetail.toString().contains('The name'))
         errors[0] = errorDetail;
@@ -27,9 +26,8 @@ class ErrorCreator {
   }
 
   getEditProfileErrorsFromJson(json) {
-    List<String> errors = new List<String>();
-    List.generate(7, (index) => errors.add(null));
-    List<dynamic> errorDetails = json;
+    final errors = List<String?>.filled(7, null);
+    List<dynamic> errorDetails = json ?? [];
     errorDetails.forEach((errorDetail) {
       if (errorDetail.toString().contains('The name'))
         errors[0] = errorDetail;

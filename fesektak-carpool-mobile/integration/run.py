@@ -5,6 +5,7 @@ from pathlib import Path
 import secrets
 import shutil
 import socket
+import sqlite3
 import subprocess
 import tempfile
 import time
@@ -17,7 +18,7 @@ flutter = shutil.which("flutter")
 
 def run():
     if not php or not flutter:
-        raise SystemExit("Put PHP 7.4 and Flutter 1.22.6 on PATH first.")
+        raise SystemExit("Put PHP 8.4 and Flutter 3.50.3 on PATH first.")
     if (api / "bootstrap/cache/config.php").exists() or os.getenv("APP_CONFIG_CACHE"):
         raise SystemExit("Use an isolated checkout without cached Laravel configuration.")
     with tempfile.TemporaryDirectory() as tmp:
@@ -36,6 +37,9 @@ def run():
             DB_CONNECTION="sqlite",
             DB_DATABASE=db.as_posix(),
             DATABASE_URL="",
+            DB_URL="",
+            CACHE_STORE="array",
+            BROADCAST_CONNECTION="null",
             SESSION_DRIVER="array",
             CACHE_DRIVER="array",
             MAIL_MAILER="array",
@@ -45,6 +49,16 @@ def run():
         )
         subprocess.run([php, "artisan", "migrate", "--no-interaction"],
                        cwd=api, env=env, check=True)
+        # Only the disposable fixture verifies test users automatically.
+        # Laravel's feature tests exercise the signed email link separately.
+        with sqlite3.connect(db) as connection:
+            connection.execute("""
+                CREATE TRIGGER verify_test_users AFTER INSERT ON users
+                BEGIN
+                    UPDATE users SET email_verified_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+                END
+            """)
+        connection.close()
         server = subprocess.Popen([php, "-S", host, "server.php"], cwd=api, env=env)
         try:
             for _ in range(50):
@@ -57,8 +71,8 @@ def run():
             else:
                 raise RuntimeError("Laravel server failed to start")
             subprocess.run(
-                [flutter, "--no-version-check", "test", "--no-pub",
-                 "integration/carpool_test.dart"],
+                [flutter, "--no-version-check", "test", "--no-pub", "--reporter", "expanded",
+                 "test/integration/carpool.dart"],
                 cwd=mobile, env=dict(os.environ, FE_SEKTAK_TEST_PORT=str(port)),
                 timeout=120, check=True,
             )

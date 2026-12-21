@@ -4,18 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('ride events accept numeric and text coordinates', () {
-    final point =
-        driverPosition({'locationLatitude': 30, 'locationLongitude': '31.25'});
-    expect(point.latitude, 30.0);
+    final point = driverPosition({
+      'locationLatitude': 30,
+      'locationLongitude': '31.25',
+    });
+    expect(point!.latitude, 30.0);
     expect(point.longitude, 31.25);
-    expect(driverPosition({'locationLatitude': 'NaN', 'locationLongitude': 31}),
-        isNull);
+    expect(
+      driverPosition({'locationLatitude': 'NaN', 'locationLongitude': 31}),
+      isNull,
+    );
     expect(driverPosition({}), isNull);
   });
 
   testWidgets('location polling waits between samples', (tester) async {
     final poll = LocationPoll();
-    bool ready;
+    bool? ready;
     poll.wait(const Duration(seconds: 5)).then((value) => ready = value);
     await tester.pump(const Duration(seconds: 4));
     expect(ready, isNull);
@@ -24,8 +28,9 @@ void main() {
     poll.cancel();
   });
 
-  testWidgets('leaving a ride cancels pending and future samples',
-      (tester) async {
+  testWidgets('leaving a ride cancels pending and future samples', (
+    tester,
+  ) async {
     final poll = LocationPoll();
     final pending = poll.wait(const Duration(seconds: 10));
     poll.cancel();

@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
-import 'package:dio/dio.dart';
+
+import 'package:http/http.dart' as http;
+import 'package:fe_sektak/session/session_manager.dart';
 
 import 'api_caller.dart';
-import 'package:http/http.dart' as http;
 
 class UserApi {
   register({userData, carData}) async {
@@ -23,21 +24,27 @@ class UserApi {
         'car[userLicense]': userData['licenceId'].toString(),
       });
     }
-    var response = await http.post(Uri.encodeFull(URL + 'register'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest(
+      'POST',
+      'register',
+      body: body,
+      authenticated: false,
+    );
     var convertDataToJson = jsonDecode(response.body);
-    if('done' == convertDataToJson['status']){
+    if ('done' == convertDataToJson['status']) {
       return convertDataToJson['status'];
-    }
-    else{
-      return errorCreator.getRegisterErrorsFromJson(convertDataToJson['details']);
+    } else {
+      return errorCreator.getRegisterErrorsFromJson(
+        convertDataToJson['details'],
+      );
     }
   }
 
   delete({userData}) async {
-    var response = await http.delete(
-        Uri.encodeFull(URL + 'user?userId=${userData['userId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'DELETE',
+      'user?userId=${userData['userId']}',
+    );
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -47,19 +54,31 @@ class UserApi {
   }
 
   login({userData}) async {
-    const failure = {'type': 'Error', 'data': 'Could not sign in. Please try again.'};
+    const failure = {
+      'type': 'Error',
+      'data': 'Could not sign in. Please try again.',
+    };
     try {
-      final response = await http.post(Uri.parse(URL + 'login'),
-          headers: {'Accept': 'application/json'},
-          body: {'email': userData['email'], 'password': userData['password']})
-          .timeout(const Duration(seconds: 15));
+      final response = await apiRequest(
+        'POST',
+        'login',
+        authenticated: false,
+        body: {'email': userData['email'], 'password': userData['password']},
+      ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return failure;
       final result = jsonDecode(utf8.decode(response.bodyBytes));
       if (result['error'] != null) {
         return {'type': 'Error', 'data': result['error']};
       }
-      if (result['user'] == null) return failure;
-      return {'type': 'User', 'data': modelCreator.getUserFromJson(result['user'])};
+      if (result['user'] == null ||
+          result['token'] is! String ||
+          result['token'].isEmpty)
+        return failure;
+      return {
+        'type': 'User',
+        'token': result['token'],
+        'data': modelCreator.getUserFromJson(result['user']),
+      };
     } on TimeoutException {
       return failure;
     } on SocketException {
@@ -86,27 +105,21 @@ class UserApi {
         'car[userLicense]': userData['licenseId'].toString(),
       });
     }
-    var response = await http.put(Uri.encodeFull(URL + 'user'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'user', body: body);
     var convertDataToJson = jsonDecode(response.body);
-    if('done' == convertDataToJson['status']){
+    if ('done' == convertDataToJson['status']) {
       return convertDataToJson['status'];
-    }
-    else{
-      return errorCreator.getEditProfileErrorsFromJson(convertDataToJson['details']);
+    } else {
+      return errorCreator.getEditProfileErrorsFromJson(
+        convertDataToJson['details'],
+      );
     }
   }
 
   getById({userData}) async {
-    var response = await http.get(
-        Uri.encodeFull(URL + 'user?userId=${userData['userId']}'),
-        headers: {"Accept": "application/json"});
-    var convertDataToJson = jsonDecode(response.body);
-    if (response.statusCode != 200) {
-      return null;
-    } else {
-      return modelCreator.getUserFromJson(convertDataToJson);
-    }
+    var response = await apiRequest('GET', 'user?userId=${userData['userId']}');
+    if (response.statusCode != 200) return null;
+    return modelCreator.getUserFromJson(jsonDecode(response.body));
   }
 
   sendUserLocation({userData, rideData}) async {
@@ -116,23 +129,30 @@ class UserApi {
       'locationLatitude': userData['locationLatitude'].toString(),
       'locationLongitude': userData['locationLongitude'].toString(),
     };
-    await http.post(Uri.encodeFull(URL + 'userLocation'),
-        headers: {"Accept": "application/json"}, body: body);
+    await apiRequest('POST', 'userLocation', body: body);
   }
 
   updateProfilePicture({userData}) async {
     if (userData['image'] == null) {
       return 'undone';
     }
-    String fileName = userData['image'].path.split('/').last;
-    FormData formData = new FormData.fromMap({
-      'picture': await MultipartFile.fromFile(userData['image'].path,
-          filename: fileName),
-      'userId': userData['userId']
-    });
-    var response =
-        await Dio().post(URL + 'updateProfilePicture', data: formData);
-    var convertDataToJson = jsonDecode(response.toString());
-    return convertDataToJson['status'];
+    final response = await apiRequest(
+      'POST',
+      'updateProfilePicture',
+      body: {'userId': userData['userId']},
+      image: userData['image'].path,
+    );
+    if (response.statusCode != 200) return 'undone';
+    return jsonDecode(response.body)['status'];
+  }
+
+  Future<void> logout() async {
+    try {
+      await apiRequest('POST', 'logout');
+    } on Exception {
+      // Offline logout must still clear local credentials.
+    } finally {
+      await SessionManager().logout();
+    }
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:convert';
+
 import 'api_caller.dart';
-import 'package:http/http.dart' as http;
 
 class RequestApi {
   create({userData, requestData}) async {
@@ -11,10 +11,9 @@ class RequestApi {
       'endPointLongitude': requestData['endPointLongitude'].toString(),
       'numberOfNeededSeats': requestData['numberOfNeededSeats'].toString(),
       'time': apiTime(requestData['time']),
-      'userId': userData['userId']
+      'userId': userData['userId'],
     };
-    var response = await http.post(Uri.encodeFull(URL + 'request'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('POST', 'request', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -24,11 +23,8 @@ class RequestApi {
   }
 
   reject({requestData}) async {
-    var body = {
-      'requestId': requestData['requestId'].toString(),
-    };
-    var response = await http.put(Uri.encodeFull(URL + 'rejectRequest'),
-        headers: {"Accept": "application/json"}, body: body);
+    var body = {'requestId': requestData['requestId'].toString()};
+    var response = await apiRequest('PUT', 'rejectRequest', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -38,9 +34,10 @@ class RequestApi {
   }
 
   delete({requestData}) async {
-    var response = await http.delete(
-        Uri.encodeFull(URL + 'request?requestId=${requestData['requestId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'DELETE',
+      'request?requestId=${requestData['requestId']}',
+    );
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -50,13 +47,16 @@ class RequestApi {
   }
 
   getAll({userData, requestData}) async {
-    var response = await http.get(
-        Uri.encodeFull(URL + 'allRequests?userId=${userData['userId']}'),
-        headers: {"Accept": "application/json"});
+    var response = await apiRequest(
+      'GET',
+      'allRequests?userId=${userData['userId']}',
+    );
     if (response.statusCode != 200) {
-      return null;
+      throw Exception('Could not load requests.');
     } else {
-      return modelCreator.getRequestsFromJson(jsonDecode(response.body)['requests']);
+      return modelCreator.getRequestsFromJson(
+        jsonDecode(response.body)['requests'],
+      );
     }
   }
 
@@ -65,8 +65,7 @@ class RequestApi {
       'requestId': requestData['requestId'],
       'rideId': rideData['rideId'],
     };
-    var response = await http.put(Uri.encodeFull(URL + 'acceptRequest'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'acceptRequest', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -79,8 +78,7 @@ class RequestApi {
       'requestId': requestData['requestId'],
       'rideId': rideData['rideId'],
     };
-    var response = await http.put(Uri.encodeFull(URL + 'sendRequest'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'sendRequest', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -98,8 +96,7 @@ class RequestApi {
       'numberOfNeededSeats': requestData['numberOfNeededSeats'].toString(),
       'time': apiTime(requestData['time']),
     };
-    var response = await http.put(Uri.encodeFull(URL + 'request'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'request', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {
@@ -107,13 +104,13 @@ class RequestApi {
       return convertDataToJson['status'];
     }
   }
-  cancel({requestData,userData}) async {
+
+  cancel({requestData, userData}) async {
     var body = {
-      'userId' : userData['userId'].toString(),
+      'userId': userData['userId'].toString(),
       'requestId': requestData['requestId'].toString(),
     };
-    var response = await http.put(Uri.encodeFull(URL + 'cancelRequest'),
-        headers: {"Accept": "application/json"}, body: body);
+    var response = await apiRequest('PUT', 'cancelRequest', body: body);
     if (response.statusCode != 200) {
       return null;
     } else {

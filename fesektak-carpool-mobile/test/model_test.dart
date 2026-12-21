@@ -6,7 +6,7 @@ void main() {
   for (final flags in [
     [true, false],
     [1, 0],
-    ['1', '0']
+    ['1', '0'],
   ]) {
     test('decodes coordinates, seats and flags $flags', () {
       final common = {
@@ -23,7 +23,7 @@ void main() {
           'startPointLongitude': 31,
           'availableSeats': '2',
           'available': flags.first,
-        }
+        },
       ]).single;
       expect(ride.available, isTrue);
       expect(ride.availableSeats, 2);
@@ -35,7 +35,7 @@ void main() {
           'meetPointLongitude': 31,
           'neededSeats': 1,
           'response': flags.last,
-        }
+        },
       ]).single;
       expect(request.response, isFalse);
       expect(request.meetPoint.latitude, 30.5);

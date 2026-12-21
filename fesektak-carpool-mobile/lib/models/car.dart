@@ -4,7 +4,7 @@ class Car {
   String carModel;
   String color;
   Car(this.carLicenseId, this.carModel, this.color, this.licenseId);
-  toList() {
+  List<String> toList() {
     return [carLicenseId, carModel, color, licenseId];
   }
 }

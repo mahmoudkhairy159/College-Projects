@@ -1,79 +1,89 @@
 import 'dart:convert';
+
 import 'package:fe_sektak/models/car.dart';
 import 'package:fe_sektak/models/user.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SessionManager {
-  SharedPreferences sharedPreferences;
-  User user;
-  SessionManager._privateConstructor();
+  static final _instance = SessionManager._();
+  SessionManager._();
+  factory SessionManager() => _instance;
 
-  static final SessionManager _instance = SessionManager._privateConstructor();
+  static const _storage = FlutterSecureStorage();
+  static const _key = 'fesektak.session';
+  User? _user;
+  String? _token;
+  String? get token => _token;
+  void Function()? onExpired;
 
-  factory SessionManager() {
-    return _instance;
-  }
   Future<void> getSessionManager() async {
-    sharedPreferences = await SharedPreferences.getInstance();
+    // Pre-token sessions cannot establish identity. Remove their plaintext data.
+    final legacy = await SharedPreferences.getInstance();
+    if (legacy.containsKey('user')) await legacy.remove('user');
   }
 
-  loadSession() {
-    List<String> userData = sharedPreferences.getStringList('user');
-    if (userData == null || userData.length != 10) {
-      logout();
-      return;
-    }
-    final rate = double.tryParse(userData[5]);
-    final services = int.tryParse(userData[6]);
-    final review = double.tryParse(userData[7]);
-    if (rate == null || services == null || review == null) {
-      logout();
-      return;
-    }
-    List fields;
+  Future<void> loadSession() async {
+    _user = null;
+    _token = null;
+    final raw = await _storage.read(key: _key);
+    if (raw == null) return;
     try {
-      final saved = jsonDecode(userData[8]);
-      if (saved is List) fields = saved;
-    } on FormatException {
-      // Previous versions stored the display representation of a Dart list.
-      final value = userData[8];
-      if (value.startsWith('[') && value.endsWith(']')) {
-        fields = value.substring(1, value.length - 1).split(', ');
+      final saved = jsonDecode(raw) as Map<String, dynamic>;
+      final token = saved['token'] as String;
+      final fields = List<String>.from(saved['user']);
+      if (fields.length != 10 || token.isEmpty || fields.first.isEmpty) {
+        throw const FormatException('Invalid session');
       }
+      final car = jsonDecode(fields[8]) as List?;
+      if (car != null && car.length != 4) throw const FormatException();
+      _user = User(
+        id: fields[0],
+        nationalId: fields[1],
+        name: fields[2],
+        email: fields[3],
+        phoneNumber: fields[4],
+        rate: double.parse(fields[5]),
+        numberOfServices: int.parse(fields[6]),
+        totalReview: double.parse(fields[7]),
+        car: car == null ? null : Car(car[0], car[1], car[2], car[3]),
+        uPhoto: fields[9],
+      );
+      _token = token;
+    } on FormatException {
+      await logout();
+    } on TypeError {
+      await logout();
     }
-    final hasCar = fields != null &&
-        fields.length == 4 &&
-        fields.every((value) => value is String) &&
-        fields.first != 'null';
-
-    user = new User(
-        id: userData[0],
-        nationalId: userData[1],
-        name: userData[2],
-        email: userData[3],
-        phoneNumber: userData[4],
-        rate: rate,
-        numberOfServices: services,
-        totalReview: review,
-        car: hasCar ? Car(fields[0], fields[1], fields[2], fields[3]) : null,
-        uPhoto: userData[9]);
   }
 
-  createSession(User user) {
-    this.user = user;
-    sharedPreferences.setStringList('user', user.toList());
+  Future<void> createSession(User user, {String? token}) async {
+    final credential = token ?? _token;
+    if (credential == null ||
+        credential.isEmpty ||
+        (token == null && user.id != _user?.id)) {
+      throw StateError('Sign in before updating the session.');
+    }
+    await _storage.write(
+      key: _key,
+      value: jsonEncode({'token': credential, 'user': user.toList()}),
+    );
+    _user = user;
+    _token = credential;
   }
 
-  bool isLoggin() {
-    return (sharedPreferences.containsKey("user"));
+  bool isLoggin() => _token != null && _user != null;
+  User? getUser() => _user;
+
+  Future<void> expire(String sentToken) async {
+    if (_token != sentToken) return;
+    await logout();
+    onExpired?.call();
   }
 
-  User getUser() {
-    return user;
-  }
-
-  logout() {
-    user = null;
-    sharedPreferences.remove('user');
+  Future<void> logout() async {
+    _token = null;
+    _user = null;
+    await _storage.delete(key: _key);
   }
 }

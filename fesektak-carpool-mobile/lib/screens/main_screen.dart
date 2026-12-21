@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fe_sektak/screens/home_screen.dart';
 import 'package:fe_sektak/screens/RequestScreens/requests_screen.dart';
 import 'package:fe_sektak/screens/RideScreens/rides_screen.dart';
@@ -13,13 +13,16 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage>
     with SingleTickerProviderStateMixin {
   List<Widget> screens = [RideScreen(), HomeScreen(), RequestScreen()];
-  TabController controller;
+  late TabController controller;
 
   @override
   void initState() {
     super.initState();
-    controller =
-        TabController(length: screens.length, vsync: this, initialIndex: index);
+    controller = TabController(
+      length: screens.length,
+      vsync: this,
+      initialIndex: index,
+    );
   }
 
   @override
@@ -35,7 +38,7 @@ class _MainPageState extends State<MainPage>
       body: screens[index],
       bottomNavigationBar: TabBar(
         labelColor: Colors.amber,
-        unselectedLabelColor: Colors.black.withOpacity(0.4),
+        unselectedLabelColor: Colors.black.withValues(alpha: 0.4),
         tabs: [
           Tab(
             icon: Icon(
