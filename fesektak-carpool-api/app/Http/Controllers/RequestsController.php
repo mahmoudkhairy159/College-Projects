@@ -46,7 +46,7 @@ class RequestsController extends Controller
             'destinationLongitude' => floatval($request->destinationLongitude),
             'neededSeats' => $request->neededSeats,
             'time' => $request->time,
-            'user_id' => $request->user_id
+            'user_id' => Auth::id()
 
         ]);
         session()->flash('flashMessage', 'Request is created successfully',['timeout' => 100]);
@@ -72,7 +72,7 @@ class RequestsController extends Controller
      */
     public function edit($id)
     {
-        $requestt = Request::find($id);
+        $requestt = Auth::user()->requests()->findOrFail($id);
         return view('requestts.create', ['requestt' => $requestt]);
     }
 
@@ -141,7 +141,7 @@ class RequestsController extends Controller
 
     public function viewAvailableRides($id)
     {
-        $requestt = Request::find($id);
+        $requestt = Auth::user()->requests()->findOrFail($id);
         if ($requestt->response == false) {
             $rides = Ride::all()
             ->where('user_id', '<>', $requestt->user_id)
@@ -167,14 +167,15 @@ return (self::x(
     }
     public function sendRequest($request_id, $ride_id)
     {
-        $requestt = Request::find($request_id);
+        $requestt = Auth::user()->requests()->findOrFail($request_id);
+        $ride = Ride::findOrFail($ride_id);
+        abort_if($requestt->response || $ride->user_id == Auth::id() || !$ride->available || $ride->availableSeats < $requestt->neededSeats, 422);
         $requestt->ride_id = $ride_id;
         $requestt->save();
         $requestt->ride->user->notify(new RequestSent($requestt));   //driver
 
         session()->flash('flashMessage', 'Request is sent',['timeout' => 100]);
-        $requestts=Request::all()->where('id','<>',$requestt->id);
-        return view('requestts.index')->With('requestts',$requestts);
+        return redirect(route('requests.index'));
     }
     public function cancelRide($request_id, $ride_id)
     {

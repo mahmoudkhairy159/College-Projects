@@ -2,7 +2,6 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -38,6 +37,6 @@ class LocationsSent extends Notification implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new Channel('ride.'.$this->rideId);
+        return new PrivateChannel('ride.'.$this->rideId);
     }
 }

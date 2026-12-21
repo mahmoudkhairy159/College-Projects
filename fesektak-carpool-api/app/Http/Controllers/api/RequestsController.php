@@ -13,18 +13,16 @@ use App\User;
 
 class RequestsController extends Controller
 {
+    private array $content = [];
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function __construct()
-    {
-        $this->content = array();
-    }
+
     public function index()
     {
-        $user = User::findOrFail(request('userId'));
+        $user = User::whereKey(request()->user()->id)->findOrFail(request('userId'));
         $this->content['requests'] =  $user->requests;
         return response()->json($this->content);
     }
@@ -44,7 +42,7 @@ class RequestsController extends Controller
             'endPointLongitude' => ['required'],
             'numberOfNeededSeats' => ['required','regex:/^[1234]$/'],
             'time' => ['required'],
-            'userId' => ['required', 'exists:users,id']
+            'userId' => ['required', 'exists:users,id', 'in:'.request()->user()->id]
         ];
         $validator = Validator::make( request()->all(), $rules);
         if ($validator->passes()) {
@@ -85,7 +83,7 @@ class RequestsController extends Controller
         ];
         $validator = Validator::make( request()->all(), $rules);
         if ($validator->passes()) {
-            $request=Request::findOrFail(request('requestId'));
+            $request=request()->user()->requests()->findOrFail(request('requestId'));
             $updated = $request->updateTrip([
             'meetPointLatitude' => request('meetPointLatitude'),
             'meetPointLongitude' =>request('meetPointLongitude'),
@@ -114,7 +112,7 @@ class RequestsController extends Controller
      */
     public function destroy()
     {
-        $request = Request::find(request('requestId'));
+        $request = request()->user()->requests()->find(request('requestId'));
         if ($request && $request->deleteTrip()) {
             $this->content['status'] = 'done';
             return response()->json($this->content);
@@ -126,7 +124,7 @@ class RequestsController extends Controller
 
  public function reject()
     {
-        $request = Request::findOrFail(request('requestId'));
+        $request = Request::whereHas('ride', fn ($query) => $query->where('user_id', request()->user()->id))->findOrFail(request('requestId'));
         if ($request->response) {
             return response()->json(['status' => 'undone']);
         }
@@ -138,9 +136,9 @@ class RequestsController extends Controller
 
     public function sendRequest()
     {
-        $request= Request::findOrFail(request('requestId'));
+        $request= request()->user()->requests()->findOrFail(request('requestId'));
         $ride = Ride::findOrFail(request('rideId'));
-        if ($request->response || !$ride->available || $ride->availableSeats < $request->neededSeats) {
+        if ($request->response || $request->user_id == $ride->user_id || !$ride->available || $ride->availableSeats < $request->neededSeats) {
             return response()->json(['status' => 'unAvailable']);
         }
         $request->ride_id = $ride->id;
@@ -154,7 +152,7 @@ class RequestsController extends Controller
     public function acceptRequest()
     {
         return DB::transaction(function () {
-            $ride = Ride::lockForUpdate()->findOrFail(request('rideId'));
+            $ride = request()->user()->rides()->lockForUpdate()->findOrFail(request('rideId'));
             $request = Request::lockForUpdate()->findOrFail(request('requestId'));
             if (!$ride->available || $request->ride_id != $ride->id || $request->response ||
                 $ride->availableSeats < $request->neededSeats) {
@@ -171,7 +169,7 @@ class RequestsController extends Controller
     public function cancelRequest()
     {
         return DB::transaction(function () {
-            $user = User::findOrFail(request('userId'));
+            $user = User::whereKey(request()->user()->id)->findOrFail(request('userId'));
             $request = Request::lockForUpdate()->findOrFail(request('requestId'));
             $ride = $request->ride;
             if (!$ride || ($user->id != $request->user_id && $user->id != $ride->user_id)) {

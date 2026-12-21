@@ -28,12 +28,12 @@ Route::group(['middleware' => 'auth'], function () {
     Route::resource('/requests', 'RequestsController');
     Route::resource('/rides', 'RidesController');
     Route::get('/requests/{id}/AvailableRides', 'RequestsController@viewAvailableRides')->name('requests.viewAvailableRides');
-    Route::get('/requests/{request_id}/AvailableRides/{ride_id}', 'RequestsController@sendRequest')->name('requsetts.sendRequest');
-    Route::get('/requests/{request_id}/myRide/{ride_id}', 'RequestsController@cancelRide')->name('requests.cancelRide');
+    Route::post('/requests/{request_id}/AvailableRides/{ride_id}', 'RequestsController@sendRequest')->name('requsetts.sendRequest');
+    Route::post('/requests/{request_id}/myRide/{ride_id}', 'RequestsController@cancelRide')->name('requests.cancelRide');
 
     //
     Route::get('/rides/{id}/AvailableRequests', 'RidesController@viewSentRequests')->name('rides.viewSentRequests');
-    Route::get('/rides/{request_id}/AvailableRequests/{ride_id}', 'RidesController@acceptRequest')->name('rides.acceptRequest');
+    Route::post('/rides/{request_id}/AvailableRequests/{ride_id}', 'RidesController@acceptRequest')->name('rides.acceptRequest');
 
     //
     Route::get('/profiles/{user_id}/profile', 'ProfilesController@showProfile')->name('users.showProfile');

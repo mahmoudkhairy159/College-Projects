@@ -3,7 +3,7 @@
 @section('content')
   <div class="clearfix">
     <a href="{{ route('requests.create') }}"
-    class="btn float-right btn-success"
+    class="btn float-end btn-success"
     style="margin-bottom: 10px">
       Make Request
     </a>
@@ -44,12 +44,12 @@
                         {{ $ride->time }}
                     </td>
                     <td>
-                        <span class="ml-2 badge badge-primary">{{ $ride->availableSeats }}</span>
+                        <span class="ms-2 badge bg-primary">{{ $ride->availableSeats }}</span>
                     </td>
 
                     <td>
-                      <form class="float-right ml-2"
-                      action="{{route('requsetts.sendRequest', ['request_id' => $requestt->id, 'ride_id' => $ride->id])}}" method="GET">
+                      <form class="float-end ms-2"
+                      action="{{route('requsetts.sendRequest', ['request_id' => $requestt->id, 'ride_id' => $ride->id])}}" method="POST">
                         @csrf
 
                           <button class="btn btn-danger btn-sm">
@@ -57,7 +57,7 @@
                         </button>
                       </form>
 
-                        <a href="{{ route('users.showProfile',$ride->user->id) }}" class="btn btn-primary float-right btn-sm" style="margin-right:3%; ">View User profile  </a>
+                        <a href="{{ route('users.showProfile',$ride->user->id) }}" class="btn btn-primary float-end btn-sm" style="margin-right:3%; ">View User profile  </a>
                     </td>
                   </tr>
                 @endforeach

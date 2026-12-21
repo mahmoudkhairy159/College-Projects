@@ -11,14 +11,14 @@
                     <form method="POST" action="{{ route('car.fillDetails',auth()->user()->id) }}">
                         @csrf
 
-                        <div class="form-group row">
+                        <div class="mb-3 row">
                             <label for="name" class="col-md-4 col-form-label text-md-right">{{ __('Driver License') }}</label>
 
                             <div class="col-md-6">
                                 <input id="name" type="text" class="form-control " name="userLicense" value="{{ old('userLicense') }}" required  autofocus>
                             </div>
                         </div>
-                        <div class="form-group row">
+                        <div class="mb-3 row">
                             <label for="name" class="col-md-4 col-form-label text-md-right">{{ __('Car License') }}</label>
 
                             <div class="col-md-6">
@@ -26,14 +26,14 @@
                             </div>
                         </div>
 
-                        <div class="form-group row">
+                        <div class="mb-3 row">
                             <label for="model" class="col-md-4 col-form-label text-md-right">{{ __('Car Model') }}</label>
 
                             <div class="col-md-6">
                                 <input id="model" type="text" class="form-control " name="model" value="{{ old('model') }}" required >
                             </div>
                         </div>
-                        <div class="form-group row">
+                        <div class="mb-3 row">
                             <label for="color" class="col-md-4 col-form-label text-md-right">{{ __('Car Color') }}</label>
                             <div class="col-md-6">
                                 <input id="color" type="text" class="form-control " name="color" value="{{ old('color') }}" required autofocus>
@@ -42,7 +42,7 @@
                         </div>
 
 
-                        <div class="form-group row mb-0">
+                        <div class="mb-3 row mb-0">
                             <div class="col-md-6 offset-md-4">
                                 <button type="submit" class="btn btn-primary">
                                     {{ __('ENTER') }}

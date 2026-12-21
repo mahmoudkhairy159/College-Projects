@@ -17,6 +17,6 @@ Broadcast::channel('App.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
 Broadcast::channel('ride.{id}', function ($user, $id) {
-    dd($id);
-    return (int) $user->id === (int) $id;
+    return $user->rides()->whereKey($id)->exists()
+        || $user->requests()->where('ride_id', $id)->where('response', true)->exists();
 });

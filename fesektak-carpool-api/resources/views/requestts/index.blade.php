@@ -3,7 +3,7 @@
 @section('content')
   <div class="clearfix">
     <a href="{{ route('requests.create') }}"
-    class="btn float-right btn-success"
+    class="btn float-end btn-success"
     style="margin-bottom: 10px">
       Make Request
     </a>
@@ -43,13 +43,13 @@
                         {{ $requestt->time }}
                     </td>
                     <td>
-                        <span class="ml-2 badge badge-primary">{{ $requestt->neededSeats }}</span>
+                        <span class="ms-2 badge bg-primary">{{ $requestt->neededSeats }}</span>
                     </td>
 
                     <td>
-                      <a href="{{route('requests.edit', $requestt->id)}}" class="btn btn-primary float-right btn-sm">Edit</a>
-                      <a href="{{route('requests.viewAvailableRides', $requestt->id)}}" class="btn btn-primary float-right btn-md" style="margin-right:3%; "> Available rides</a>
-                      <form class="float-right ml-2"
+                      <a href="{{route('requests.edit', $requestt->id)}}" class="btn btn-primary float-end btn-sm">Edit</a>
+                      <a href="{{route('requests.viewAvailableRides', $requestt->id)}}" class="btn btn-primary float-end btn-md" style="margin-right:3%; "> Available rides</a>
+                      <form class="float-end ms-2"
                       action="{{route('requests.destroy', $requestt->id)}}" method="POST">
                         @csrf
                         @method('DELETE')

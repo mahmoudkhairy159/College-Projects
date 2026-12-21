@@ -13,10 +13,12 @@ class ProfilesController extends Controller
 {
     public function showProfile($user_id)
     {
-        $user = User::find($user_id);
+        $user = User::findOrFail($user_id);
+        $owner = auth()->user()->is($user);
+        $canCoordinate = $owner || auth()->user()->sharesRideWith($user);
         $profile = $user->profile;
         $car = $user->car;
-        return view('profiles.profile', ['user' => $user, 'profile' => $profile, 'car' => $car]);
+        return view('profiles.profile', compact('user', 'profile', 'car', 'owner', 'canCoordinate'));
     }
     public function showCarForm()
     {
@@ -26,7 +28,7 @@ class ProfilesController extends Controller
     }
     public function fillDetails(WebRequest $request, $user_id)
     {
-        $user = User::find($user_id);
+        $user = User::whereKey(auth()->id())->findOrFail($user_id);
         $car = $user->car()->create([
             'user_id'=>$user_id,
             'license' => $request->license,
@@ -38,14 +40,14 @@ class ProfilesController extends Controller
     }
     public function edit($id )
     {
-        $user=User::find($id);
+        $user=User::whereKey(auth()->id())->findOrFail($id);
         $profile = $user->profile;
         $car = $user->car;
         return view('profiles.editProfile')->with('user',$user)->with('profile',$profile)->with('car',$car);
     }
     public function update($user_id, WebRequest $request)
     {
-        $user=User::find($user_id);
+        $user=User::whereKey(auth()->id())->findOrFail($user_id);
         $profile = $user->profile;
         $car = $user->car;
         $data = $request->all();

@@ -1,23 +1,16 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
 
-
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
-Route::group(['namespace' => 'api'], function () {
-    Route::match(['get', 'post'], '/login', 'UserController@login');
-});
-
-
-Route::group(['namespace' => 'api'], function () {
-    Route::get('email/verify/{id}', 'VerificationController@verify')->name('verification.verify'); // Make sure to keep this as your route name
-    Route::get('email/resend', 'VerificationController@resend')->name('verification.resend');
-
+Route::namespace('api')->group(function () {
+    Route::post('/login', 'UserController@login')->middleware('throttle:10,1');
     Route::post('/register', 'UserController@register');
+    Route::get('email/verify/{id}', 'VerificationController@verify')->name('verification.verify');
+});
+
+Route::namespace('api')->middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', 'UserController@logout');
+    Route::post('email/resend', 'VerificationController@resend')->name('verification.resend');
     Route::get('/notifications', 'NotificationController@showNotifications');
     Route::get('/getUnReadNotificationsCount', 'NotificationController@getUnReadNotificationsCount');
     Route::post('/review', 'UserController@calcUserTotalReview');

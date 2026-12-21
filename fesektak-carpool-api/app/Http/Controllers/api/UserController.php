@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\api;
 use App\Events\LocationsSent;
 use App\Http\Controllers\Controller;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use App\User;
 use App\Car;
@@ -14,12 +13,11 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function __construct()
-    {
-        $this->content = array();
-    }
+    private array $content = [];
+
     public function updateProfilePicture()
     {
+        abort_unless((string) request('userId') === (string) request()->user()->id, 403);
         $user = User::findOrFail(request('userId'));
         $validator = Validator::make(request()->all(), ['picture' => ['required', 'image']]);
         if ($validator->fails()) {
@@ -33,22 +31,42 @@ class UserController extends Controller
 
     public function login()
     {
-        if (Auth::attempt(['email' => request('email'), 'password' => request('password')])) {
-            $user = Auth::user();
-            if($user->hasVerifiedEmail()){
-                return response()->json(['user' => $this->profileResponse($user)]);
-            }else{
-                $this->content['error'] = "Please Verify Your Mail";
-                return response()->json($this->content);
-            }
-        } else {
-            $this->content['error'] = "Unauthorized";
-            return response()->json($this->content);
+        $credentials = request()->validate(['email' => 'required|string', 'password' => 'required|string']);
+        if (!Auth::guard('web')->once($credentials)) {
+            return response()->json(['error' => 'Unauthorized']);
         }
+
+        $user = Auth::guard('web')->user();
+        if (!$user->hasVerifiedEmail()) {
+            return response()->json(['error' => 'Please Verify Your Mail']);
+        }
+
+        return response()->json([
+            'user' => $this->profileResponse($user),
+            'token' => $user->createToken('mobile', ['*'], now()->addDays(30))->plainTextToken,
+        ]);
     }
+
+    public function logout()
+    {
+        request()->user()->currentAccessToken()->delete();
+
+        return response()->json(['status' => 'done']);
+    }
+
     public function getById()
     {
-        return $this->profileResponse(User::findOrFail(request('userId')));
+        $user = $this->profileResponse(User::findOrFail(request('userId')));
+        $viewer = request()->user();
+        if (!$viewer->is($user)) {
+            $user->makeHidden(['nationalId', 'email', 'email_verified_at']);
+            $user->car?->makeHidden(['userLicense']);
+            if (!$viewer->sharesRideWith($user)) {
+                $user->makeHidden('phoneNumber');
+                $user->car?->makeHidden('license');
+            }
+        }
+        return $user;
     }
 
     private function profileResponse(User $user): User
@@ -138,8 +156,10 @@ class UserController extends Controller
 
     public function destroy()
     {
+        abort_unless((string) request('userId') === (string) request()->user()->id, 403);
         $user = User::find(request('userId'));
         if($user!=null){
+            $user->tokens()->delete();
             $user->delete();
             $this->content['status'] = 'done';
             return response()->json($this->content);
@@ -176,6 +196,7 @@ class UserController extends Controller
     //new function edit user:
     public function edit()
     {
+        abort_unless((string) request('user_id') === (string) request()->user()->id, 403);
         $data = request()->all();
         $user = User::findOrFail(request('user_id'));
         $rules = [
@@ -247,6 +268,8 @@ class UserController extends Controller
 
 
     public function send(){
+        $ride = request()->user()->rides()->findOrFail(request('rideId'));
+        abort_unless((string) request('userId') === (string) $ride->user_id, 403);
         event(new LocationsSent(
             request('rideId'),
             request('userId'),

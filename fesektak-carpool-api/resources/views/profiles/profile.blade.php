@@ -7,7 +7,7 @@
     @if($user->id ==auth()->user()->id)
     <div class="clearfix">
         <a href="{{ route('profile.edit',$user->id) }}"
-        class="btn float-right bg-warning"
+        class="btn float-end bg-warning"
         style="margin-bottom: 10px ">
           Edit Profile
         </a>
@@ -40,6 +40,7 @@
                                         <p>{{  $user->name}}</p>
                                     </div>
                                 </div>
+                                @if($owner)
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Email</label>
@@ -48,7 +49,9 @@
                                         <p>{{ $user->email }}</p>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($canCoordinate)
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Phone</label>
@@ -57,6 +60,7 @@
                                         <p>{{  $user->phoneNumber}}</p>
                                     </div>
                                 </div>
+                                @endif
                                 @if($profile->job != null)
                                 <div class="row">
                                     <div class="col-md-6">
@@ -68,6 +72,7 @@
                                 </div>
                                 @endif
                                 @if($user->car != null)
+                                @if($owner)
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Driver license</label>
@@ -76,6 +81,8 @@
                                         <p>{{ $car->userLicense }}</p>
                                     </div>
                                 </div>
+                                @endif
+                                @if($canCoordinate)
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Car license</label>
@@ -84,6 +91,7 @@
                                         <p>{{ $car->license }}</p>
                                     </div>
                                 </div>
+                                @endif
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Car Model</label>

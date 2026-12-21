@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="clearfix">
-    <a href="{{ route('rides.create') }}" class="btn float-right btn-success" style="margin-bottom: 10px">
+    <a href="{{ route('rides.create') }}" class="btn float-end btn-success" style="margin-bottom: 10px">
         Make Ride
     </a>
 </div>
@@ -42,20 +42,20 @@
                         {{ $ride->time }}
                     </td>
                     <td>
-                        <span class="ml-2 badge badge-primary">{{ $ride->availableSeats }}</span>
+                        <span class="ms-2 badge bg-primary">{{ $ride->availableSeats }}</span>
                     </td>
 
                     <td>
-                        <form class="float-right ml-2" action="{{route('rides.destroy', $ride->id)}}" method="POST">
+                        <form class="float-end ms-2" action="{{route('rides.destroy', $ride->id)}}" method="POST">
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-danger btn-sm">
                                 Delete
                             </button>
                         </form>
-                        <a href="{{route('rides.edit', $ride->id)}}" class="btn btn-primary float-right btn-sm">Edit</a>
+                        <a href="{{route('rides.edit', $ride->id)}}" class="btn btn-primary float-end btn-sm">Edit</a>
                         <a href="{{route('rides.viewSentRequests', $ride->id)}}"
-                            class="btn btn-primary float-right btn-sm" style="margin-right:3%; ">View Requests </a>
+                            class="btn btn-primary float-end btn-sm" style="margin-right:3%; ">View Requests </a>
                     </td>
                 </tr>
                 @endforeach

@@ -47,7 +47,7 @@ class RidesController extends Controller
             'destinationLongitude' => floatval($request->destinationLongitude),
             'availableSeats' => $request->availableSeats,
             'time' => $request->time,
-            'user_id' => $request->user_id
+            'user_id' => Auth::id()
         ]);
         session()->flash('flashMessage', 'Ride is created successfully');
         return redirect(route('rides.index'));
@@ -71,7 +71,7 @@ class RidesController extends Controller
      */
     public function edit($id)
     {
-        $ride = Ride::find($id);
+        $ride = Auth::user()->rides()->findOrFail($id);
         return view('rides.create', ['ride' => $ride]);
     }
 
@@ -85,7 +85,7 @@ class RidesController extends Controller
      */
     public function update(WebRequest $request, $id)
     {
-        $ride = Ride::find($id);
+        $ride = Auth::user()->rides()->findOrFail($id);
         $ride->update([
             'startPointLatitude' => floatval($request->startPointLatitude),
             'startPointLongitude' =>floatval( $request->startPointLongitude),
@@ -93,7 +93,7 @@ class RidesController extends Controller
             'destinationLongitude' => floatval($request->destinationLongitude),
             'availableSeats' => $request->availableSeats,
             'time' => $request->time,
-            'user_id' => $request->user_id
+            'user_id' => Auth::id()
         ]);
         session()->flash('flashMessage', 'Ride is updated successfully', ['timeout' => 100]);
         return redirect(route('rides.index'));
@@ -107,7 +107,7 @@ class RidesController extends Controller
      */
     public function destroy($id)
     {
-        $ride = Ride::find($id);
+        $ride = Auth::user()->rides()->findOrFail($id);
         $ride->delete();
         session()->flash('flashMessage', 'Ride is deleted successfully', ['timeout' => 100]);
         return redirect(route('rides.index'));
@@ -115,7 +115,7 @@ class RidesController extends Controller
 
     public function viewSentRequests($id)
     {
-        $ride = Ride::find($id);
+        $ride = Auth::user()->rides()->findOrFail($id);
         $requests = $ride->requests->where('neededSeats', '<=', $ride->availableSeats)->where('response', false);
         return view('rides.viewSentRequests')->with('requests', $requests)->with('ride', $ride);
     }
@@ -125,8 +125,8 @@ class RidesController extends Controller
 
     public function acceptRequest($request_id, $ride_id)
     {
-        $requestt = Request::find($request_id);
-        $ride = Ride::find($ride_id);
+        $requestt = Request::findOrFail($request_id);
+        $ride = Auth::user()->rides()->findOrFail($ride_id);
         if ($ride->available && $requestt->ride_id == $ride->id && $ride->availableSeats >= $requestt->neededSeats && !$requestt->response) {
             $requestt->update([
                 'response' => true,

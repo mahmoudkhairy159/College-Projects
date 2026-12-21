@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use Notifiable;
+    use Notifiable, \Laravel\Sanctum\HasApiTokens, \Illuminate\Database\Eloquent\Factories\HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -39,6 +39,21 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
     ];
 
+    protected static function newFactory()
+    {
+        return \Database\Factories\UserFactory::new();
+    }
+
+    public function sharesRideWith(User $other): bool
+    {
+        return Request::where('response', true)
+            ->whereIn('user_id', [$this->id, $other->id])
+            ->whereHas('ride', fn ($ride) => $ride
+                ->whereIn('user_id', [$this->id, $other->id])
+                ->whereColumn('rides.user_id', '<>', 'requests.user_id'))
+            ->exists();
+    }
+
     public function requests()
     {
         return $this->hasMany(Request::class);
@@ -63,7 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
     public function hasPicture()
     {
-        if (preg_match('/profilesPictures/', $this->profile->picture, $match)) {
+        if (preg_match('/profilesPictures/', (string) $this->profile?->picture, $match)) {
             return true;
         } else {
             return false;

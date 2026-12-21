@@ -12,13 +12,11 @@ use Illuminate\Support\Facades\Validator;
 
 class RidesController extends Controller
 {
-    public function __construct()
-    {
-        $this->content = array();
-    }
+    private array $content = [];
+
     public function index()
     {
-        $user = User::findOrFail(request('userId'));
+        $user = User::whereKey(request()->user()->id)->findOrFail(request('userId'));
         $rides = $user->rides;
         foreach ($rides as $ride){
             if($ride->requests){
@@ -32,7 +30,7 @@ class RidesController extends Controller
 
      public function destroy()
      {
-         $ride = Ride::findOrFail(request('rideId'));
+         $ride = request()->user()->rides()->findOrFail(request('rideId'));
          if ($ride!=null) {
              $ride->delete();
              $this->content['status'] = 'done';
@@ -71,7 +69,7 @@ public static function calcDistance(
 
     public function viewAvailableRides()
     {
-        $request = Request::findOrFail(request('requestId'));
+        $request = request()->user()->requests()->findOrFail(request('requestId'));
         if ($request->response) {
             $rides = $request->ride()->get();
         } else {
@@ -115,7 +113,7 @@ public static function calcDistance(
             'endPointLongitude' => ['required'],
             'availableSeats' => ['required','regex:/^[01234]$/'],
             'time' => ['required'],
-            'userId' => ['required', 'exists:users,id']
+            'userId' => ['required', 'exists:users,id', 'in:'.request()->user()->id]
 
         ];
         $validator = Validator::make($data, $rules);
@@ -159,7 +157,7 @@ public static function calcDistance(
         ];
         $validator = Validator::make($data, $rules);
         if ($validator->passes()) {
-            $ride=Ride::findOrFail(request('rideId'));
+            $ride=request()->user()->rides()->findOrFail(request('rideId'));
             $ride->update([
                 'startPointLatitude' =>request('startPointLatitude'),
                 'startPointLongitude' =>request('startPointLongitude'),
@@ -180,7 +178,7 @@ public static function calcDistance(
 
     public function cancelRide()
     {
-        $ride = Ride::findOrFail(request('rideId'));
+        $ride = request()->user()->rides()->findOrFail(request('rideId'));
         foreach($ride->requests as $request){
             $request->user->notify(new RideCanceled($request)); //notify passenger
             $request->response=false;
